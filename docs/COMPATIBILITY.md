@@ -30,6 +30,7 @@
 ## 已知限制
 
 - **不是完整联机模组**：本仓库只包含兼容适配层。WOTR 本体、Co-op、Harmony、UIExtenderEx、War Sails、本地化与崩溃修复等均需另行安装。
+- **新建联机档必须准备 WOTR 母版单机存档**：本仓库与预编译包均不包含存档。`warSails=true` 时服务端在目标 `saveName` 不存在时会克隆 `Game Saves\default_new_game_warsails.sav`；原版 War Sails 空白模板不含 WOTR 的家族、王国、英雄与定居点数据，直接克隆会导致服务端世界不完整。服主须先在自己的合法单机 WOTR 安装中保存干净的 Day-1 存档，将其作为 `default_new_game_warsails.sav` 母版放入专用服务端（本次实测中 `Server\server-data\Game Saves\` 与运行数据目录 `_runtime\DedicatedServer\Game Saves\` 使用同一份母版），再以新 `saveName` 首次启动生成独立联机存档。普通客户端玩家无需母版，加入时由 Coop 传输主机存档。母版不要公开上传到本仓库。
 - **服务端地图数据需单独准备**：`WotrDedicatedMapPatch` 只改内存地图边界；不包含、不复制、不改写服务端 `Main_map` 网格/地形数据。缺少匹配数据仍可能出现寻路、进入城镇或位置同步异常。
 - **版本必须一致**：客户端、服务端与所有玩家应使用同一 WOTR/Co-op/适配器版本。不同版本或不同地图数据混用可能造成不可预测的卡死、回弹或存档问题。
 - **存档兼容性**：修复在运行期作用于对象图与内存状态；升级模组或适配器前请备份存档。不能保证旧存档在所有版本间可迁移。

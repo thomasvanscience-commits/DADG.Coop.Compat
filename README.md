@@ -42,7 +42,9 @@
 | `WOTR.Coop.Compat-v0.1.0-server.zip` | `Modules\WOTR.CoopAdapter`（`WOTR.CoopAdapter.dll`、`WOTR.MotionProbe.dll`、`SubModule.xml`，位于 `Win64_Shipping_Server`） | 专用服务端 |
 | `SHA256SUMS.txt` | 两个压缩包与三个 DLL 的 SHA-256 校验值 | 下载校验 |
 
-预编译包只包含本项目自有的 3 个 DLL 与 2 个 `SubModule.xml`，不包含任何第三方 DLL、游戏本体资源、地图数据或存档。将压缩包解压到游戏根目录（其下应有 `Modules\`）并按下方步骤确认模块已启用即可；服务端所需的匹配地图数据仍需按原整合包另行准备。源码构建方式见下文。
+预编译包只包含本项目自有的 3 个 DLL 与 2 个 `SubModule.xml`，不包含任何第三方 DLL、游戏本体资源、地图数据或存档。**它不是完整的开服包**：客户端玩家解压并启用模块即可；服主/主机除安装第三方模组外，还必须自行准备干净的《玫瑰战争》单机 Day-1 存档作为**母版单机存档**，以及匹配的 WOTR 服务端 `Main_map` 网格/地形数据。普通加入的朋友不需要母版存档，加入时由 Coop 传输主机存档。源码构建方式见下文。
+
+> **为什么必须有母版单机存档**：`warSails=true` 时，专用服务端在目标 `saveName` 不存在时会克隆 `Game Saves\default_new_game_warsails.sav` 作为新档起点。原版 War Sails 空白模板不含 WOTR 的家族、王国、英雄与定居点数据，直接克隆会导致服务端世界不完整。应把合法单机 WOTR 安装中保存的干净 Day-1 存档复制为专用服务端的 `default_new_game_warsails.sav` 母版（本次实测部署中，模板来源 `Server\server-data\Game Saves\default_new_game_warsails.sav` 与运行数据目录 `_runtime\DedicatedServer\Game Saves\default_new_game_warsails.sav` 均为同一份母版）。不要将含个人信息的单机存档上传到本仓库。
 
 ## 构建
 
@@ -95,16 +97,17 @@ src\WOTR.TournamentCompat\bin\Release\net48\WOTR.TournamentCompat.dll
 ### 专用服务端
 
 1. 先准备原整合包要求的 WOTR 服务端目录、Coop 服务端程序集与专用服务端配置。
-2. 将适配器文件放到以下位置：
+2. **母版单机存档（必须）**：将干净的 WOTR 单机 Day-1 存档准备为服务端的 `default_new_game_warsails.sav` 母版（本次实测中，`Server\server-data\Game Saves\default_new_game_warsails.sav` 与 `_runtime\DedicatedServer\Game Saves\default_new_game_warsails.sav` 使用同一份母版）。首次用新 `saveName` 启动时，服务端会克隆它生成独立联机存档；不要把母版当作联机进度直接继续写。原版 War Sails 空白模板不含 WOTR 世界数据，不能替代该母版。
+3. 将适配器文件放到以下位置：
    - `Modules\WOTR.CoopAdapter\SubModule.xml`
    - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server\WOTR.CoopAdapter.dll`
    - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server\WOTR.MotionProbe.dll`
-3. 服务端同样需要已安装的 WOTR 服务端程序集（适配器会从 `Modules\DellarteDellaGuerra\bin\Win64_Shipping_Server` 加载 `DellarteDellaGuerra.Integration.dll`、`Bannerlord.Cannons.dll`、`Bannerlord.PrivateWars.dll`、`PocColor.Integration.dll`）。这些文件不在本仓库中。
-4. **地图数据**：`WotrDedicatedMapPatch` 只会在服务端内存中把地图边界对齐到 WOTR 范围，不会复制或改写任何地图文件。服务端所需的匹配地图数据（如替换后的 `Main_map` 网格/地形文件）必须按原整合包/服务端安装步骤另行准备。
-5. 启动服务端时建议显式设置 `WOTR_COOP_SERVER=1`。若服务端目录结构不是标准 `<Game>\Modules\...`，再按需设置 `WOTR_COOP_SERVER_MODULES`、`WOTR_COOP_CLIENT_ROOT` 等变量。
-6. 服务端不需要 `WOTR.TournamentCompat`；该模块缺少 Missions 时会自动跳过客户端任务侧补丁。
+4. 服务端同样需要已安装的 WOTR 服务端程序集（适配器会从 `Modules\DellarteDellaGuerra\bin\Win64_Shipping_Server` 加载 `DellarteDellaGuerra.Integration.dll`、`Bannerlord.Cannons.dll`、`Bannerlord.PrivateWars.dll`、`PocColor.Integration.dll`）。这些文件不在本仓库中。
+5. **地图数据**：`WotrDedicatedMapPatch` 只会在服务端内存中把地图边界对齐到 WOTR 范围，不会复制或改写任何地图文件。服务端所需的匹配地图数据（如替换后的 `Main_map` 网格/地形文件）必须按原整合包/服务端安装步骤另行准备。
+6. 启动服务端时建议显式设置 `WOTR_COOP_SERVER=1`。若服务端目录结构不是标准 `<Game>\Modules\...`，再按需设置 `WOTR_COOP_SERVER_MODULES`、`WOTR_COOP_CLIENT_ROOT` 等变量。
+7. 服务端不需要 `WOTR.TournamentCompat`；该模块缺少 Missions 时会自动跳过客户端任务侧补丁。
 
-> 重要：客户端、服务端和所有联机玩家必须使用相同版本的 WOTR、Co-op 与适配器源码构建产物。服务端地图数据/网格不一致会导致寻路或位置校验问题，不能只部署 DLL 而忽略数据准备。
+> 重要：客户端、服务端和所有联机玩家必须使用相同版本的 WOTR、Co-op 与适配器源码构建产物。服务端缺少 WOTR 母版单机存档会导致新建联机世界数据不完整；地图数据/网格不一致会导致寻路或位置校验问题。不能只部署 DLL 而忽略母版存档与地图数据准备。
 
 ## 环境变量
 
