@@ -1,5 +1,7 @@
 # 架构与补丁说明
 
+[简体中文](ARCHITECTURE.md) | [English](ARCHITECTURE.en.md)
+
 ## 总览
 
 WOTR 是大型 total conversion，地图尺寸、势力、村庄归属、竞技大赛与寻路网格都不同于原版。Bannerlord Co-op v0.1.9 的若干服务端校验、寻路修复和会话同步按原版假设编写；专用服务端对 WOTR 的加载路径又与客户端不同。本适配器不修改任何第三方文件，只在进程内加载补丁并修正运行期对象状态。

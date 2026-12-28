@@ -1,5 +1,7 @@
 # WOTR Co-op Adapter
 
+[简体中文](README.md) | [English](README.en.md)
+
 《玫瑰战争》（WOTR / DellarteDellaGuerra）在 Bannerlord Co-op 下的非官方兼容适配层源码仓库。
 
 本仓库只包含我们自己编写的适配器、运行时修复和竞技大赛兼容补丁。它**不包含**《骑马与砍杀 II：霸主》、War Sails、Co-op、WOTR 本体、汉化包或任何第三方 DLL、地图数据、存档与游戏资源。使用前请自行合法安装对应游戏与模组。

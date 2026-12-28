@@ -1,5 +1,7 @@
 # 兼容性与限制
 
+[简体中文](COMPATIBILITY.md) | [English](COMPATIBILITY.en.md)
+
 ## 验证基线
 
 | 组件 | 版本 |
