@@ -4,16 +4,16 @@ using System.Linq;
 using System.Reflection;
 using TaleWorlds.MountAndBlade;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
-    /// External compatibility module for running the WOTR total conversion under
+    /// External compatibility module for running the DADG total conversion under
     /// Bannerlord Co-op. This is original adapter code: it applies Harmony patches
     /// in process memory at runtime and never modifies third-party files on disk.
     /// </summary>
     public class SubModule : MBSubModuleBase
     {
-        internal const string ModuleId = "WOTR.CoopAdapter";
+        internal const string ModuleId = "DADG.CoopAdapter";
         internal static string ModuleDirectory;
         internal static string RuntimeDirectory;
         internal static string LogPath;
@@ -52,12 +52,12 @@ namespace WOTR.CoopAdapter
         }
 
         // Early boot messages go to the module-relative logs folder (or the folder
-        // named by WOTR_COOP_ADAPTER_LOG_DIR). No machine-specific path is assumed.
+        // named by DADG_COOP_ADAPTER_LOG_DIR). No machine-specific path is assumed.
         private static void BootLog(string message)
         {
             try
             {
-                string dir = Environment.GetEnvironmentVariable("WOTR_COOP_ADAPTER_LOG_DIR");
+                string dir = Environment.GetEnvironmentVariable("DADG_COOP_ADAPTER_LOG_DIR");
                 if (string.IsNullOrEmpty(dir))
                 {
                     try
@@ -69,14 +69,14 @@ namespace WOTR.CoopAdapter
                     catch (Exception ex)
                     {
                         // Location can be unavailable for a byte[]-loaded assembly.
-                        System.Diagnostics.Debug.WriteLine("WOTR boot log location unavailable: " + ex.GetType().Name);
+                        System.Diagnostics.Debug.WriteLine("DADG boot log location unavailable: " + ex.GetType().Name);
                     }
                     if (string.IsNullOrEmpty(dir)) dir = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "logs");
                 }
                 Directory.CreateDirectory(dir);
                 File.AppendAllText(Path.Combine(dir, "adapter_boot.log"),
                     "[" + DateTime.Now.ToString("HH:mm:ss.fff") + "] [" + AppDomain.CurrentDomain.FriendlyName + "] "
-                    + WotrPrivacy.Sanitize(message) + Environment.NewLine);
+                    + DadgPrivacy.Sanitize(message) + Environment.NewLine);
             }
             catch (Exception)
             {
@@ -86,7 +86,7 @@ namespace WOTR.CoopAdapter
 
         private static string ResolveModuleDirectory()
         {
-            string fromEnv = Environment.GetEnvironmentVariable("WOTR_COOP_ADAPTER_HOME");
+            string fromEnv = Environment.GetEnvironmentVariable("DADG_COOP_ADAPTER_HOME");
             if (!string.IsNullOrEmpty(fromEnv) && Directory.Exists(fromEnv)) return fromEnv;
             try
             {
@@ -97,8 +97,8 @@ namespace WOTR.CoopAdapter
             string baseDir = AppDomain.CurrentDomain.BaseDirectory;
             string[] candidates =
             {
-                Path.GetFullPath(Path.Combine(baseDir, @"..\..\Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server")),
-                Path.GetFullPath(Path.Combine(baseDir, @"..\..\Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Client"))
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\Modules\DADG.CoopAdapter\bin\Win64_Shipping_Server")),
+                Path.GetFullPath(Path.Combine(baseDir, @"..\..\Modules\DADG.CoopAdapter\bin\Win64_Shipping_Client"))
             };
             foreach (string candidate in candidates)
             {
@@ -140,7 +140,7 @@ namespace WOTR.CoopAdapter
                 RegisterResolver();
                 RegisterAutoSyncGuardHook();
                 Log("AssemblyResolve registered; runtime present=" + Directory.Exists(RuntimeDirectory));
-                WotrRuntime.EnsureLoaded();
+                DadgRuntime.EnsureLoaded();
             }
             catch (Exception ex)
             {
@@ -150,7 +150,7 @@ namespace WOTR.CoopAdapter
 
         /// <summary>
         /// Bannerlord also instantiates every other MBSubModuleBase subclass found in
-        /// this assembly (WotrIntegrationSubModule). Its OnSubModuleLoad can run BEFORE
+        /// this assembly (DadgIntegrationSubModule). Its OnSubModuleLoad can run BEFORE
         /// SubModule.OnSubModuleLoad, so the role must be derivable from the process
         /// itself rather than from state that Initialise() has not written yet.
         /// </summary>
@@ -159,7 +159,7 @@ namespace WOTR.CoopAdapter
             try
             {
                 string[] args = Environment.GetCommandLineArgs();
-                IsServer = string.Equals(Environment.GetEnvironmentVariable("WOTR_COOP_SERVER"), "1", StringComparison.Ordinal)
+                IsServer = string.Equals(Environment.GetEnvironmentVariable("DADG_COOP_SERVER"), "1", StringComparison.Ordinal)
                     || args.Any(a => a.IndexOf("dedicatedcustomserver", StringComparison.OrdinalIgnoreCase) >= 0)
                     || args.Any(a => a.IndexOf("DedicatedServer.Windows", StringComparison.OrdinalIgnoreCase) >= 0);
             }
@@ -188,10 +188,10 @@ namespace WOTR.CoopAdapter
                 string fileName = simpleName + ".dll";
                 var candidates = new System.Collections.Generic.List<string>();
                 if (!string.IsNullOrEmpty(RuntimeDirectory)) candidates.Add(Path.Combine(RuntimeDirectory, fileName));
-                string clientRoot = Environment.GetEnvironmentVariable("WOTR_COOP_CLIENT_ROOT");
+                string clientRoot = Environment.GetEnvironmentVariable("DADG_COOP_CLIENT_ROOT");
                 if (string.IsNullOrEmpty(clientRoot) && !string.IsNullOrEmpty(ModuleDirectory))
                 {
-                    // Normal client layout: <Game>\Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Client.
+                    // Normal client layout: <Game>\Modules\DADG.CoopAdapter\bin\Win64_Shipping_Client.
                     string localRoot = Path.GetFullPath(Path.Combine(ModuleDirectory, @"..\..\..\.."));
                     if (Directory.Exists(Path.Combine(localRoot, "bin", "Win64_Shipping_Client"))) clientRoot = localRoot;
                 }
@@ -202,12 +202,12 @@ namespace WOTR.CoopAdapter
                 }
                 // The server intentionally lacks client UI assemblies. Load the original
                 // client-side copies for reflection/type-loading only; no UI code is invoked here.
-                // WOTR's own server-side dependencies (Microsoft.Extensions.*,
+                // DADG's own server-side dependencies (Microsoft.Extensions.*,
                 // NLog, Newtonsoft.Json, ...) live next to its assemblies.
                 // IMPORTANT: the dedicated server's Coop bin must be searched BEFORE
                 // any client module bin.  DedicatedServer later calls
                 // CoopDriver.EnsureLoaded("0Harmony") against its own server-side copy;
-                // if this resolver hands WOTR the client copy first, the CLR already
+                // if this resolver hands DADG the client copy first, the CLR already
                 // holds an assembly with the same identity from another path and
                 // EnsureLoaded fails with FileLoadException.  The server-side Coop bin
                 // also carries the matching MonoMod.* versions used by that 0Harmony.
@@ -238,7 +238,7 @@ namespace WOTR.CoopAdapter
                 // touches System.Windows.Forms (hotkey plumbing). The dedicated server only
                 // bundles Microsoft.NETCore.App, so serve the official .NET 8 Desktop
                 // assemblies from the local SDK/runtime installation to the server process.
-                string desktopOverride = Environment.GetEnvironmentVariable("WOTR_COOP_WINDOWSDESKTOP_DIR");
+                string desktopOverride = Environment.GetEnvironmentVariable("DADG_COOP_WINDOWSDESKTOP_DIR");
                 if (!string.IsNullOrEmpty(desktopOverride)) candidates.Add(Path.Combine(desktopOverride, fileName));
                 foreach (string candidate in candidates)
                 {
@@ -281,7 +281,7 @@ namespace WOTR.CoopAdapter
                 if (assembly == null) return;
                 AssemblyName name = assembly.GetName();
                 if (!string.Equals(name.Name, "AutoSync", StringComparison.OrdinalIgnoreCase)) return;
-                WotrRuntime.InstallAutoSyncNullGuards(assembly);
+                DadgRuntime.InstallAutoSyncNullGuards(assembly);
             }
             catch (Exception ex)
             {
@@ -294,25 +294,25 @@ namespace WOTR.CoopAdapter
         protected override void OnApplicationTick(float dt)
         {
             base.OnApplicationTick(dt);
-            WotrRuntime.EnsureCampaignLifecycleIsolationInstalled();
+            DadgRuntime.EnsureCampaignLifecycleIsolationInstalled();
             // Server-only: the dedicated loader reads NavalDLC's Main_map when WarSails
             // is on, while the client reads DADG's Main_map. Align the server to DADG.
-            WotrDedicatedMapPatch.EnsureInstalled();
-            // Server-only bounds protection for weather lookups on the larger WOTR
+            DadgDedicatedMapPatch.EnsureInstalled();
+            // Server-only bounds protection for weather lookups on the larger DADG
             // map. Client builds may use a different weather wrapper, so the same
             // input protection is applied here for dedicated-server parity.
-            WotrWeatherGridGuard.EnsureInstalled();
-            WotrNavigationRepair.Install();
-            WotrRiverRescue.Tick();
-            WotrStuckUnsticker.Tick();
-            WotrSettlementAccessRepair.Install();
-            WotrNavigationRepair.RepairAiMoveTargetPoints();
-            WotrForcedPositionGuard.Install();
-            WotrStuckUnsticker.Install();
+            DadgWeatherGridGuard.EnsureInstalled();
+            DadgNavigationRepair.Install();
+            DadgRiverRescue.Tick();
+            DadgStuckUnsticker.Tick();
+            DadgSettlementAccessRepair.Install();
+            DadgNavigationRepair.RepairAiMoveTargetPoints();
+            DadgForcedPositionGuard.Install();
+            DadgStuckUnsticker.Install();
             // A Coop-generated save can deserialize Village with Bound == null.
-            // Restore the relation from WOTR's XML on both roles; the same
+            // Restore the relation from DADG's XML on both roles; the same
             // repair also runs just before the client nameplate initializer.
-            WotrVillageBoundRepair.EnsureInstalledAndRepair();
+            DadgVillageBoundRepair.EnsureInstalledAndRepair();
             // Do not sample MobileParty getters from the engine application tick.
             // The per-frame path stays limited to idempotent install attempts and
             // no campaign object access.
@@ -322,8 +322,8 @@ namespace WOTR.CoopAdapter
         {
             try
             {
-                string line = "[" + DateTime.Now.ToString("HH:mm:ss.fff") + "] [WOTR.CoopAdapter] "
-                    + WotrPrivacy.Sanitize(message) + Environment.NewLine;
+                string line = "[" + DateTime.Now.ToString("HH:mm:ss.fff") + "] [DADG.CoopAdapter] "
+                    + DadgPrivacy.Sanitize(message) + Environment.NewLine;
                 if (string.IsNullOrEmpty(LogPath)) return;
                 string directory = Path.GetDirectoryName(LogPath);
                 if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);
@@ -335,14 +335,14 @@ namespace WOTR.CoopAdapter
             }
         }
 
-        /// <summary>Opt-in verbose trace (WOTR_COOP_DIAG=1); redacted even when enabled.</summary>
+        /// <summary>Opt-in verbose trace (DADG_COOP_DIAG=1); redacted even when enabled.</summary>
         internal static void Diag(string message)
         {
-            if (!WotrPrivacy.DiagnosticsEnabled) return;
+            if (!DadgPrivacy.DiagnosticsEnabled) return;
             try
             {
-                string line = "[" + DateTime.Now.ToString("HH:mm:ss.fff") + "] [WOTR.CoopAdapter][diag] "
-                    + WotrPrivacy.SanitizeDiagnostic(message) + Environment.NewLine;
+                string line = "[" + DateTime.Now.ToString("HH:mm:ss.fff") + "] [DADG.CoopAdapter][diag] "
+                    + DadgPrivacy.SanitizeDiagnostic(message) + Environment.NewLine;
                 if (string.IsNullOrEmpty(LogPath)) return;
                 string directory = Path.GetDirectoryName(LogPath);
                 if (!string.IsNullOrEmpty(directory)) Directory.CreateDirectory(directory);

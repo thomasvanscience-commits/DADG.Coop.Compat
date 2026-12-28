@@ -8,7 +8,7 @@ using TaleWorlds.CampaignSystem.GameComponents;
 using TaleWorlds.CampaignSystem.Map;
 using TaleWorlds.Library;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
     /// Server-only bounds guard for the vanilla weather-node grid.
@@ -25,7 +25,7 @@ namespace WOTR.CoopAdapter
     /// any residual grid exception so a single out-of-bounds party cannot abort
     /// the tick of all other moving parties.
     /// </summary>
-    internal static class WotrWeatherGridGuard
+    internal static class DadgWeatherGridGuard
     {
         private static int _installed;
         private static int _clamped;
@@ -44,7 +44,7 @@ namespace WOTR.CoopAdapter
             try
             {
                 Type target = typeof(DefaultMapWeatherModel);
-                Harmony harmony = new Harmony("wotr.coop.adapter.weatherguard.server");
+                Harmony harmony = new Harmony("dadg.coop.adapter.weatherguard.server");
                 Patch(harmony, target, "GetWeatherEventInPosition",
                     prefix: "GetWeatherEventInPositionPrefix",
                     finalizer: "GetWeatherEventInPositionFinalizer");
@@ -58,13 +58,13 @@ namespace WOTR.CoopAdapter
                 Patch(harmony, target, "GetWindForPosition",
                     prefix: "GetWindForPositionPrefix");
                 Interlocked.Exchange(ref _installed, 1);
-                SubModule.Log("WOTR weather-grid guard: installed server-only clamp on "
+                SubModule.Log("DADG weather-grid guard: installed server-only clamp on "
                     + target.FullName + " (mirrors DadgMapWeatherModel.ClampToWeatherGrid)");
                 return 1;
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR weather-grid guard setup failed: " + ex.GetType().Name);
+                SubModule.Log("DADG weather-grid guard setup failed: " + ex.GetType().Name);
                 return 0;
             }
         }
@@ -75,13 +75,13 @@ namespace WOTR.CoopAdapter
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             if (method == null)
             {
-                SubModule.Log("WOTR weather-grid guard: method not found: " + target.FullName + "." + name);
+                SubModule.Log("DADG weather-grid guard: method not found: " + target.FullName + "." + name);
                 return;
             }
             HarmonyMethod pre = prefix == null ? null
-                : new HarmonyMethod(typeof(WotrWeatherGridGuard).GetMethod(prefix, BindingFlags.NonPublic | BindingFlags.Static));
+                : new HarmonyMethod(typeof(DadgWeatherGridGuard).GetMethod(prefix, BindingFlags.NonPublic | BindingFlags.Static));
             HarmonyMethod fin = finalizer == null ? null
-                : new HarmonyMethod(typeof(WotrWeatherGridGuard).GetMethod(finalizer, BindingFlags.NonPublic | BindingFlags.Static));
+                : new HarmonyMethod(typeof(DadgWeatherGridGuard).GetMethod(finalizer, BindingFlags.NonPublic | BindingFlags.Static));
             harmony.Patch(method, prefix: pre, finalizer: fin);
         }
 
@@ -133,7 +133,7 @@ namespace WOTR.CoopAdapter
             int n = Interlocked.Increment(ref _suppressed);
             if (n <= 10 || (n % 100) == 0)
             {
-                    SubModule.Log("WOTR weather-grid guard: suppressed#" + n + " " + ex.GetType().Name);
+                    SubModule.Log("DADG weather-grid guard: suppressed#" + n + " " + ex.GetType().Name);
             }
         }
 
@@ -165,7 +165,7 @@ namespace WOTR.CoopAdapter
                     int n = Interlocked.Increment(ref _clamped);
                     if (n <= 10 || (n % 500) == 0)
                     {
-                        SubModule.Log("WOTR weather-grid guard: clamped#" + n + " (coordinates omitted)");
+                        SubModule.Log("DADG weather-grid guard: clamped#" + n + " (coordinates omitted)");
                     }
                     return new Vec2(x, y);
                 }
@@ -173,7 +173,7 @@ namespace WOTR.CoopAdapter
             catch (Exception ex)
             {
                 int n = Interlocked.Increment(ref _errors);
-                if (n <= 5) SubModule.Log("WOTR weather-grid guard clamp failed: " + ex.GetType().Name);
+                if (n <= 5) SubModule.Log("DADG weather-grid guard clamp failed: " + ex.GetType().Name);
             }
             return pos;
         }

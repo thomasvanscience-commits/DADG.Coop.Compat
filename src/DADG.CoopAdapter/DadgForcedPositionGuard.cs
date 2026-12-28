@@ -7,16 +7,16 @@ using TaleWorlds.CampaignSystem.Map;
 using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Library;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
     /// Stops server-side PartyNavigationRepair forced-position packets from snapping the
-    /// WOTR player back to a stale nav-mesh face center while the player is walking on land.
+    /// DADG player back to a stale nav-mesh face center while the player is walking on land.
     /// Deliberate teleports (settlement/port transitions, >150 units) are still applied.
     /// </summary>
-    internal static class WotrForcedPositionGuard
+    internal static class DadgForcedPositionGuard
     {
-        private const string HarmonyId = "wotr.coop.adapter.forcedpositionguard";
+        private const string HarmonyId = "dadg.coop.adapter.forcedpositionguard";
         private static int _installed;
         private static int _suppressed;
 
@@ -39,17 +39,17 @@ namespace WOTR.CoopAdapter
                     BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static);
                 if (method == null)
                 {
-                    SubModule.Log("WOTR forced-position guard: ApplyForcedPosition not found");
+                    SubModule.Log("DADG forced-position guard: ApplyForcedPosition not found");
                     return;
                 }
-                MethodInfo prefix = typeof(WotrForcedPositionGuard)
+                MethodInfo prefix = typeof(DadgForcedPositionGuard)
                     .GetMethod("ApplyForcedPositionPrefix", BindingFlags.NonPublic | BindingFlags.Static);
                 new Harmony(HarmonyId).Patch(method, prefix: new HarmonyMethod(prefix));
-                SubModule.Log("WOTR forced-position guard: installed");
+                SubModule.Log("DADG forced-position guard: installed");
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR forced-position guard install failed: " + ex.GetType().Name);
+                SubModule.Log("DADG forced-position guard install failed: " + ex.GetType().Name);
                 Interlocked.Exchange(ref _installed, 0);
             }
         }
@@ -68,18 +68,18 @@ namespace WOTR.CoopAdapter
                     BindingFlags.Instance | BindingFlags.NonPublic);
                 if (pn != null && pn.FieldType == typeof(bool) && (bool)pn.GetValue(party))
                 {
-                    SubModule.Log("WOTR forced-position guard: accepting server rescue while pathNotFound=true");
+                    SubModule.Log("DADG forced-position guard: accepting server rescue while pathNotFound=true");
                     return true;
                 }
                 float dx = position.X - local.X;
                 float dy = position.Y - local.Y;
                 float dist2 = dx * dx + dy * dy;
                 if (dist2 < 4f || dist2 > 150f * 150f) return true;
-                if (!WotrStuckUnsticker.IsUsable(local)) return true;
+                if (!DadgStuckUnsticker.IsUsable(local)) return true;
                 int n = Interlocked.Increment(ref _suppressed);
                 if (n <= 10 || n % 50 == 0)
                 {
-                    SubModule.Log("WOTR forced-position guard: ignored stale server snap #" + n);
+                    SubModule.Log("DADG forced-position guard: ignored stale server snap #" + n);
                 }
                 return false;
             }

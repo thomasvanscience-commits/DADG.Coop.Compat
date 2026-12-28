@@ -10,18 +10,18 @@ using TaleWorlds.CampaignSystem;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.ObjectSystem;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
     /// Repairs the runtime-only Village._bound link after a Coop-generated
-    /// campaign is deserialized, and initializes WOTR settlement ownership from
+    /// campaign is deserialized, and initializes DADG settlement ownership from
     /// DellarteDellaGuerra's authoritative settlements.xml.  The XML still holds
     /// the village -> town relation and the Faction.&lt;clanId&gt; owner for every
-    /// WOTR town/castle; only the deserialized object graph lost them.  Both
+    /// DADG town/castle; only the deserialized object graph lost them.  Both
     /// repairs are one-shot, idempotent, and never overwrite a settlement whose
-    /// current owner is already a WOTR clan (so later player conquests survive).
+    /// current owner is already a DADG clan (so later player conquests survive).
     /// </summary>
-    internal static class WotrVillageBoundRepair
+    internal static class DadgVillageBoundRepair
     {
         private const string FactionPrefix = "Faction.";
         private const string SentinelClanId = "clan_lancaster";
@@ -49,18 +49,18 @@ namespace WOTR.CoopAdapter
                         BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
                     if (init != null)
                     {
-                        Harmony harmony = new Harmony("wotr.coop.adapter.villageboundrepair");
-                        harmony.Patch(init, prefix: new HarmonyMethod(typeof(WotrVillageBoundRepair),
+                        Harmony harmony = new Harmony("dadg.coop.adapter.villageboundrepair");
+                        harmony.Patch(init, prefix: new HarmonyMethod(typeof(DadgVillageBoundRepair),
                             nameof(NameplatesInitializePrefix)) { priority = Priority.First });
                         _installed = true;
-                        SubModule.Log("WOTR village-bound/owner repair: installed before SettlementNameplatesVM.Initialize");
+                        SubModule.Log("DADG village-bound/owner repair: installed before SettlementNameplatesVM.Initialize");
                     }
                 }
                 RepairNow("application-tick");
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR village-bound/owner repair: tick/install failed: " + ex.GetType().Name);
+                SubModule.Log("DADG village-bound/owner repair: tick/install failed: " + ex.GetType().Name);
             }
         }
 
@@ -81,10 +81,10 @@ namespace WOTR.CoopAdapter
         // Called on the game main thread from RepairNow.  When the dedicated
         // server bootstraps from the vanilla default_new_game_warsails.sav
         // template it skips DellarteDellaGuerra's Heroes/Kingdoms/Factions XML,
-        // so Campaign.Current.Clans has no WOTR clans.  Load those standard-id
+        // so Campaign.Current.Clans has no DADG clans.  Load those standard-id
         // XMLs once and register the resulting objects with CampaignObjectManager
         // so the settlement owner initialization below can resolve them.
-        private static void EnsureWotrFactionsLoadedOnce(Campaign campaign)
+        private static void EnsureDadgFactionsLoadedOnce(Campaign campaign)
         {
             if (!SubModule.IsServer) return;
             if (Interlocked.CompareExchange(ref _factionsLoaded, 1, 0) != 0) return;
@@ -98,14 +98,14 @@ namespace WOTR.CoopAdapter
                 }
                 if (existingClans.Contains(SentinelClanId))
                 {
-                    SubModule.Log("WOTR server faction XML load: sentinel clan already present; clans=" + existingClans.Count);
+                    SubModule.Log("DADG server faction XML load: sentinel clan already present; clans=" + existingClans.Count);
                     return;
                 }
 
                 MBObjectManager manager = MBObjectManager.Instance;
                 if (manager == null)
                 {
-                    SubModule.Log("WOTR server faction XML load: MBObjectManager.Instance unavailable");
+                    SubModule.Log("DADG server faction XML load: MBObjectManager.Instance unavailable");
                     return;
                 }
                 IDisposable originalsScope = EnterCoopOriginalsScope();
@@ -138,13 +138,13 @@ namespace WOTR.CoopAdapter
                 int heroesTotal = manager.GetObjectTypeList<Hero>() == null ? 0 : manager.GetObjectTypeList<Hero>().Count;
                 int kingdomsTotal = campaign.Kingdoms == null ? 0 : campaign.Kingdoms.Count;
                 int clansTotal = campaign.Clans == null ? 0 : campaign.Clans.Count;
-                SubModule.Log("WOTR server faction XML load: added heroes=" + heroesAdded + " kingdoms=" + kingdomsAdded +
+                SubModule.Log("DADG server faction XML load: added heroes=" + heroesAdded + " kingdoms=" + kingdomsAdded +
                     " clans=" + clansAdded + "; loaded Heroes=" + heroesTotal +
                     " campaign Kingdoms=" + kingdomsTotal + " campaign Clans=" + clansTotal);
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR server faction XML load EXCEPTION: " + ex.GetType().Name);
+                SubModule.Log("DADG server faction XML load EXCEPTION: " + ex.GetType().Name);
             }
         }
 
@@ -153,11 +153,11 @@ namespace WOTR.CoopAdapter
             try
             {
                 manager.LoadXML(id, false, "Campaign", false);
-                SubModule.Log("WOTR server faction XML load: XML group loaded");
+                SubModule.Log("DADG server faction XML load: XML group loaded");
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR server faction XML load: XML group load failed: " + ex.GetType().Name);
+                SubModule.Log("DADG server faction XML load: XML group load failed: " + ex.GetType().Name);
             }
         }
 
@@ -196,7 +196,7 @@ namespace WOTR.CoopAdapter
                 BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic);
             if (add == null)
             {
-                SubModule.Log("WOTR server faction XML load: campaign registration method unavailable");
+                SubModule.Log("DADG server faction XML load: campaign registration method unavailable");
                 return 0;
             }
             HashSet<string> existing = collectExisting();
@@ -214,13 +214,13 @@ namespace WOTR.CoopAdapter
                 catch (Exception ex)
                 {
                     if (added <= 8)
-                        SubModule.Log("WOTR server faction XML load: object registration failed: " + ex.GetType().Name);
+                        SubModule.Log("DADG server faction XML load: object registration failed: " + ex.GetType().Name);
                 }
             }
             return added;
         }
 
-        // Mirrors WotrRuntime.EnterCoopOriginalsScope so dynamic XML loading
+        // Mirrors DadgRuntime.EnterCoopOriginalsScope so dynamic XML loading
         // does not broadcast Coop AutoSync change messages.
         private static IDisposable EnterCoopOriginalsScope()
         {
@@ -235,7 +235,7 @@ namespace WOTR.CoopAdapter
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR server faction XML load: CallOriginalPolicy scope failed: " + ex.GetType().Name);
+                SubModule.Log("DADG server faction XML load: CallOriginalPolicy scope failed: " + ex.GetType().Name);
                 return null;
             }
         }
@@ -258,7 +258,7 @@ namespace WOTR.CoopAdapter
                     if (campaign == null || campaign.Settlements == null) return;
                     // Server-only, main-thread, once-per-session XML completion
                     // must run before clansById and OwnerClan initialization.
-                    EnsureWotrFactionsLoadedOnce(campaign);
+                    EnsureDadgFactionsLoadedOnce(campaign);
                     Dictionary<string, Settlement> byId = new Dictionary<string, Settlement>(StringComparer.Ordinal);
                     Dictionary<string, Clan> clansById = new Dictionary<string, Clan>(StringComparer.Ordinal);
                     int villageCount = 0;
@@ -281,7 +281,7 @@ namespace WOTR.CoopAdapter
                     string modulesRoot;
                     if (SubModule.IsServer)
                     {
-                        modulesRoot = Environment.GetEnvironmentVariable("WOTR_COOP_SERVER_MODULES");
+                        modulesRoot = Environment.GetEnvironmentVariable("DADG_COOP_SERVER_MODULES");
                         if (string.IsNullOrEmpty(modulesRoot))
                             modulesRoot = Path.GetFullPath(Path.Combine(SubModule.ModuleDirectory, @"..\..\.."));
                     }
@@ -292,7 +292,7 @@ namespace WOTR.CoopAdapter
                     string xmlPath = Path.Combine(modulesRoot, "DellarteDellaGuerra", "ModuleData", "settlements.xml");
                     if (!File.Exists(xmlPath))
                     {
-                        SubModule.Log("WOTR village-bound/owner repair: settlements.xml not found");
+                        SubModule.Log("DADG village-bound/owner repair: settlements.xml not found");
                         return;
                     }
                     XmlDocument doc = new XmlDocument();
@@ -304,14 +304,14 @@ namespace WOTR.CoopAdapter
                     XmlNodeList nodes = doc.SelectNodes("/Settlements/Settlement");
                     if (nodes == null) return;
 
-                    // Pass 1: collect all WOTR clan ids declared in the XML so an
-                    // existing WOTR owner (including a later player conquest) is
+                    // Pass 1: collect all DADG clan ids declared in the XML so an
+                    // existing DADG owner (including a later player conquest) is
                     // never overwritten by this initialization pass.
-                    HashSet<string> wotrClanIds = new HashSet<string>(StringComparer.Ordinal);
+                    HashSet<string> dadgClanIds = new HashSet<string>(StringComparer.Ordinal);
                     foreach (XmlNode node in nodes)
                     {
                         string clanId = ParseOwnerClanId(node.Attributes?["owner"]?.Value);
-                        if (clanId != null) wotrClanIds.Add(clanId);
+                        if (clanId != null) dadgClanIds.Add(clanId);
                     }
 
                     int declared = 0, missing = 0, repaired = 0, unresolved = 0;
@@ -326,7 +326,7 @@ namespace WOTR.CoopAdapter
                         if (string.IsNullOrEmpty(settlementId)) continue;
                         string expectedClanId = ParseOwnerClanId(node.Attributes?["owner"]?.Value);
 
-                        // WOTR (like vanilla 1.5.7) nests the component under
+                        // DADG (like vanilla 1.5.7) nests the component under
                         // <Components><Village .../></Components>.  Keep the
                         // direct-child fallback for older/custom settlement XML.
                         XmlNode vn = node.SelectSingleNode("Components/Village")
@@ -345,7 +345,7 @@ namespace WOTR.CoopAdapter
                             {
                                 unresolved++;
                                 if (unresolved <= 16)
-                                    SubModule.Log("WOTR village-bound/owner repair: campaign village not found");
+                                    SubModule.Log("DADG village-bound/owner repair: campaign village not found");
                                 continue;
                             }
                             Village village = villageSettlement.Village;
@@ -356,7 +356,7 @@ namespace WOTR.CoopAdapter
                                 {
                                     unresolved++;
                                     if (unresolved <= 16)
-                                        SubModule.Log("WOTR village-bound/owner repair: unresolved town");
+                                        SubModule.Log("DADG village-bound/owner repair: unresolved town");
                                     continue;
                                 }
                                 try
@@ -371,7 +371,7 @@ namespace WOTR.CoopAdapter
                                 {
                                     unresolved++;
                                     if (unresolved <= 16)
-                                        SubModule.Log("WOTR village-bound/owner repair: bind failed: " + ex.GetType().Name);
+                                        SubModule.Log("DADG village-bound/owner repair: bind failed: " + ex.GetType().Name);
                                 }
                             }
                             // Village.OwnerClan / MapFaction derive from Village.Bound,
@@ -392,7 +392,7 @@ namespace WOTR.CoopAdapter
                                 {
                                     villageFactionMismatch++;
                                     if (villageFactionMismatch <= 8)
-                                        SubModule.Log("WOTR village-bound/owner repair: village faction mismatch");
+                                        SubModule.Log("DADG village-bound/owner repair: village faction mismatch");
                                 }
                             }
                             continue;
@@ -405,7 +405,7 @@ namespace WOTR.CoopAdapter
                         {
                             ownerUnresolved++;
                             if (ownerUnresolved <= 16)
-                                SubModule.Log("WOTR village-bound/owner repair: campaign fortification not found");
+                                SubModule.Log("DADG village-bound/owner repair: campaign fortification not found");
                             continue;
                         }
                         Clan expectedClan;
@@ -413,13 +413,13 @@ namespace WOTR.CoopAdapter
                         {
                             ownerUnresolved++;
                             if (ownerUnresolved <= 16)
-                                SubModule.Log("WOTR village-bound/owner repair: clan not found");
+                                SubModule.Log("DADG village-bound/owner repair: clan not found");
                             continue;
                         }
                         Clan current = fort.OwnerClan;
                         bool isOwnerUnassigned = ((SettlementComponent)fort.Town).IsOwnerUnassigned;
-                        bool currentIsWotrClan = current != null && wotrClanIds.Contains(current.StringId ?? "");
-                        bool needsInit = current == null || isOwnerUnassigned || !currentIsWotrClan;
+                        bool currentIsDadgClan = current != null && dadgClanIds.Contains(current.StringId ?? "");
+                        bool needsInit = current == null || isOwnerUnassigned || !currentIsDadgClan;
                         if (needsInit)
                         {
                             try
@@ -433,7 +433,7 @@ namespace WOTR.CoopAdapter
                             {
                                 ownerUnresolved++;
                                 if (ownerUnresolved <= 16)
-                                    SubModule.Log("WOTR village-bound/owner repair: owner assignment failed: " + ex.GetType().Name);
+                                    SubModule.Log("DADG village-bound/owner repair: owner assignment failed: " + ex.GetType().Name);
                                 continue;
                             }
                         }
@@ -449,13 +449,13 @@ namespace WOTR.CoopAdapter
                         {
                             ownerFactionMismatch++;
                             if (ownerFactionMismatch <= 8)
-                                SubModule.Log("WOTR village-bound/owner repair: owner faction mismatch");
+                                SubModule.Log("DADG village-bound/owner repair: owner faction mismatch");
                         }
                     }
                     // Never report success when the XML shape did not match at all.
                     _completed = declared > 0 && unresolved == 0 &&
                         ownerDeclared > 0 && ownerUnresolved == 0 && (ownerInitialized + ownerSkipped) > 0;
-                    SubModule.Log("WOTR village-bound/owner repair: villages=" + villageCount +
+                    SubModule.Log("DADG village-bound/owner repair: villages=" + villageCount +
                         " declared=" + declared + " missing=" + missing + " repaired=" + repaired + " unresolved=" + unresolved +
                         " villagesAligned=" + villagesAligned + " villageFactionMismatch=" + villageFactionMismatch +
                         " ownerDeclared=" + ownerDeclared + " ownerInitialized=" + ownerInitialized +
@@ -465,7 +465,7 @@ namespace WOTR.CoopAdapter
                 }
                 catch (Exception ex)
                 {
-                    SubModule.Log("WOTR village-bound/owner repair: failed: " + ex.GetType().Name);
+                    SubModule.Log("DADG village-bound/owner repair: failed: " + ex.GetType().Name);
                 }
                 finally
                 {

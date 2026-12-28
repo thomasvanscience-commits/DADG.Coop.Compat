@@ -9,10 +9,10 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.Library;
 using TaleWorlds.CampaignSystem.Map;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
-    /// Server-only, discrete-command repair for the WOTR player party's land
+    /// Server-only, discrete-command repair for the DADG player party's land
     /// navigation domain flag.  The Co-op snapshot can carry an inland town
     /// coordinate with CampaignVec2.IsOnLand == false.  Vanilla then validates
     /// and path-finds it as a naval destination, fails, and freezes the party.
@@ -23,7 +23,7 @@ namespace WOTR.CoopAdapter
     /// land-only player party when the destination is demonstrably a land point
     /// at the same coordinates.
     /// </summary>
-    internal static class WotrNavigationRepair
+    internal static class DadgNavigationRepair
     {
         private static int _installed;
         private static int _defects;
@@ -63,7 +63,7 @@ namespace WOTR.CoopAdapter
         /// Latest authoritative PartyPosition published by the owning client for
         /// the player party.  Used by the settlement-entry guard so validation
         /// checks the client's real position instead of a server-navmesh position
-        /// that can lag dozens of units behind around WOTR's town gates.
+        /// that can lag dozens of units behind around DADG's town gates.
         /// </summary>
         internal static bool TryGetLastClientPosition(out CampaignVec2 pos)
         {
@@ -92,14 +92,14 @@ namespace WOTR.CoopAdapter
                     null);
                 if (target == null)
                 {
-                    SubModule.Log("WOTR navigation repair: TryApply not found");
+                    SubModule.Log("DADG navigation repair: TryApply not found");
                     return 0;
                 }
 
-                Harmony harmony = new Harmony("wotr.coop.adapter.navigationrepair.server");
+                Harmony harmony = new Harmony("dadg.coop.adapter.navigationrepair.server");
                 harmony.Patch(
                     target,
-                    postfix: new HarmonyMethod(typeof(WotrNavigationRepair).GetMethod("TryApplyPostfix", BindingFlags.NonPublic | BindingFlags.Static)));
+                    postfix: new HarmonyMethod(typeof(DadgNavigationRepair).GetMethod("TryApplyPostfix", BindingFlags.NonPublic | BindingFlags.Static)));
                 Type navRepair = FindType("GameInterface.Services.MobileParties.PartyNavigationRepair");
                 if (navRepair != null)
                 {
@@ -109,23 +109,23 @@ namespace WOTR.CoopAdapter
                         null, new[] { typeof(MobileParty) }, null);
                     if (tryRepair != null)
                     {
-                        harmony.Patch(tryRepair, prefix: new HarmonyMethod(typeof(WotrNavigationRepair).GetMethod(
+                        harmony.Patch(tryRepair, prefix: new HarmonyMethod(typeof(DadgNavigationRepair).GetMethod(
                             "TryRepairPrefix", BindingFlags.NonPublic | BindingFlags.Static)));
                     }
                     if (tryRepairForOrder != null)
                     {
-                        harmony.Patch(tryRepairForOrder, prefix: new HarmonyMethod(typeof(WotrNavigationRepair).GetMethod(
+                        harmony.Patch(tryRepairForOrder, prefix: new HarmonyMethod(typeof(DadgNavigationRepair).GetMethod(
                             "TryRepairForOrderPrefix", BindingFlags.NonPublic | BindingFlags.Static)));
                     }
-                    SubModule.Log("WOTR navigation repair: island-nudge guard installed");
+                    SubModule.Log("DADG navigation repair: island-nudge guard installed");
                 }
                 Interlocked.Exchange(ref _installed, 1);
-                SubModule.Log("WOTR navigation repair: installed server-only behavior postfix");
+                SubModule.Log("DADG navigation repair: installed server-only behavior postfix");
                 return 1;
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR navigation repair setup failed: " + ex.GetType().Name);
+                SubModule.Log("DADG navigation repair setup failed: " + ex.GetType().Name);
                 return 0;
             }
         }
@@ -154,7 +154,7 @@ namespace WOTR.CoopAdapter
             }
             catch (Exception ex)
             {
-                if (Interlocked.Increment(ref _errors) <= 5) SubModule.Log("WOTR navigation repair TryApply postfix failed: " + ex.GetType().Name);
+                if (Interlocked.Increment(ref _errors) <= 5) SubModule.Log("DADG navigation repair TryApply postfix failed: " + ex.GetType().Name);
             }
         }
 
@@ -193,7 +193,7 @@ namespace WOTR.CoopAdapter
         /// TargetPosition is a land point at the same coordinates.  Co-op's
         /// behavior snapshots serialize the destination without the land domain
         /// flag, so both the player and AI villagers/patrols/lords path-find as
-        /// naval and get stuck (_aiPathNotFound == true) around WOTR's towns.
+        /// naval and get stuck (_aiPathNotFound == true) around DADG's towns.
         /// </summary>
         internal static void RepairAiMoveTargetPoints()
         {
@@ -219,7 +219,7 @@ namespace WOTR.CoopAdapter
                 catch (Exception ex)
                 {
                     if (Interlocked.Increment(ref _errors) <= 5)
-                        SubModule.Log("WOTR navigation repair AI pass failed: " + ex.GetType().Name);
+                        SubModule.Log("DADG navigation repair AI pass failed: " + ex.GetType().Name);
                 }
             }
         }
@@ -254,7 +254,7 @@ namespace WOTR.CoopAdapter
             int n = Interlocked.Increment(ref _defects);
             if (n <= 20 || (n % 100) == 0)
             {
-                SubModule.Log("WOTR navigation defect#" + n);
+                SubModule.Log("DADG navigation defect#" + n);
             }
 
             // The coordinates are already on land (TargetPosition is a land
@@ -266,13 +266,13 @@ namespace WOTR.CoopAdapter
 
             if (n <= 20 || (n % 100) == 0)
             {
-                SubModule.Log("WOTR navigation repair#" + n);
+                SubModule.Log("DADG navigation repair#" + n);
             }
         }
 
         /// <summary>
         /// Co-op's ApplyBehavior never updates party.Position on the server for
-        /// normal (non-ForcePosition) behavior updates. On WOTR's map the
+        /// normal (non-ForcePosition) behavior updates. On DADG's map the
         /// server-side navmesh can disagree with the client's land path, leaving
         /// the server's Player party frozen while the client reaches the
         /// settlement gate; the server then rejects entry and snaps the client
@@ -311,7 +311,7 @@ namespace WOTR.CoopAdapter
 
             int n = Interlocked.Increment(ref _syncs);
             if (n <= 20 || (n % 100) == 0)
-                SubModule.Log("WOTR server position sync#" + n);
+                SubModule.Log("DADG server position sync#" + n);
 
             party.Position = clientPos;
             MobilePartyExtensions.ResetPath(party);

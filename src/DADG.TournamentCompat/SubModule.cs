@@ -2,7 +2,7 @@ using System;
 using TaleWorlds.Core;
 using TaleWorlds.MountAndBlade;
 
-namespace WOTR.TournamentCompat
+namespace DADG.TournamentCompat
 {
     public class SubModule : MBSubModuleBase
     {

@@ -3,17 +3,17 @@ using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
     /// The dedicated server reads its campaign map through NavalDLC's lightweight
-    /// Main_map scene when WarSails is enabled, while the client reads the WOTR
+    /// Main_map scene when WarSails is enabled, while the client reads the DADG
     /// Main_map. This adapter keeps the server's working scene selection and only
-    /// overrides the map extents so both sides agree on the larger WOTR map.
+    /// overrides the map extents so both sides agree on the larger DADG map.
     /// The matching map data must be installed in the server's map folder by the
     /// pack's documented installation procedure; this class never edits files.
     /// </summary>
-    internal static class WotrDedicatedMapPatch
+    internal static class DadgDedicatedMapPatch
     {
         private const string DadgExtentsJson = "{\"borderMin\":[0.0,0.0],\"borderMax\":[1000.0,1120.0],\"borderMaxHeight\":620.0,\"terrainSize\":[1120.0,1120.0]}";
         private static bool _attempted;
@@ -35,7 +35,7 @@ namespace WOTR.CoopAdapter
                     return;
                 }
 
-                var harmony = new Harmony("wotr.coop.adapter.dedicatedmap");
+                var harmony = new Harmony("dadg.coop.adapter.dedicatedmap");
                 Type mapExtentsType = core.GetType("DedicatedServer.MapExtents", false);
                 MethodInfo extentsFromStruct = mapExtentsType == null ? null : mapExtentsType.GetMethod("A", BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public, null, new[] { iType }, null);
                 if (extentsFromStruct == null || extentsFromStruct.ReturnType != mapExtentsType)
@@ -43,9 +43,9 @@ namespace WOTR.CoopAdapter
                     Report("server map extent conversion not found; extents unchanged");
                     return;
                 }
-                harmony.Patch(extentsFromStruct, postfix: new HarmonyMethod(typeof(WotrDedicatedMapPatch).GetMethod(nameof(ExtentsPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
+                harmony.Patch(extentsFromStruct, postfix: new HarmonyMethod(typeof(DadgDedicatedMapPatch).GetMethod(nameof(ExtentsPostfix), BindingFlags.Static | BindingFlags.NonPublic)));
                 _installed = true;
-                Report("installed: server map extents follow the WOTR map");
+                Report("installed: server map extents follow the DADG map");
             }
             catch (Exception ex)
             {
@@ -68,7 +68,7 @@ namespace WOTR.CoopAdapter
                 if (extents != null)
                 {
                     __result = extents;
-                    Report("server map extents set to the WOTR map");
+                    Report("server map extents set to the DADG map");
                 }
             }
             catch (Exception ex)
@@ -79,7 +79,7 @@ namespace WOTR.CoopAdapter
 
         private static void Report(string message)
         {
-            SubModule.Log("WOTR dedicated-map patch: " + message);
+            SubModule.Log("DADG dedicated-map patch: " + message);
         }
     }
 }

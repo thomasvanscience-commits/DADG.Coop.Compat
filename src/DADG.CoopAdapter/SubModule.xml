@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <Module xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/BUTR/Bannerlord.XmlSchemas/master/SubModule.xsd">
-  <Id value="WOTR.CoopAdapter" />
-  <Name value="WOTR Co-op Adapter" />
+  <Id value="DADG.CoopAdapter" />
+  <Name value="DADG Co-op Adapter" />
   <Version value="v0.1.0" />
   <DefaultModule value="false" />
   <ModuleCategory value="Singleplayer" />
@@ -19,16 +19,16 @@
   </DependedModuleMetadatas>
   <SubModules>
     <SubModule>
-      <Name value="WOTR.CoopAdapter" />
-      <DLLName value="WOTR.CoopAdapter.dll" />
-      <SubModuleClassType value="WOTR.CoopAdapter.SubModule" />
+      <Name value="DADG.CoopAdapter" />
+      <DLLName value="DADG.CoopAdapter.dll" />
+      <SubModuleClassType value="DADG.CoopAdapter.SubModule" />
       <Assemblies />
       <Tags />
     </SubModule>
     <SubModule>
-      <Name value="WOTR.MotionProbe" />
-      <DLLName value="WOTR.MotionProbe.dll" />
-      <SubModuleClassType value="WOTR.MotionProbe.SubModule" />
+      <Name value="DADG.MotionProbe" />
+      <DLLName value="DADG.MotionProbe.dll" />
+      <SubModuleClassType value="DADG.MotionProbe.SubModule" />
       <Assemblies />
       <Tags />
     </SubModule>

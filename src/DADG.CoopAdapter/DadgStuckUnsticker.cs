@@ -9,10 +9,10 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Library;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
-    /// Breaks WOTR's settlement-gate navmesh-island deadlock: on the WOTR map,
+    /// Breaks DADG's settlement-gate navmesh-island deadlock: on the DADG map,
     /// many town gates sit on a face that is unreachable from the surrounding
     /// land island (or flagged invalid for Default navigation).  Both the player
     /// and AI villagers/patrols set _aiPathNotFound and freeze forever there.
@@ -20,7 +20,7 @@ namespace WOTR.CoopAdapter
     /// within a few units of its target, move it to the nearest valid land face
     /// center and reset its path cache so AI can resume.
     /// </summary>
-    internal static class WotrStuckUnsticker
+    internal static class DadgStuckUnsticker
     {
         private static int _installed;
         private static int _clientTicks;
@@ -34,7 +34,7 @@ namespace WOTR.CoopAdapter
         internal static void Install()
         {
             if (Interlocked.Exchange(ref _installed, 1) != 0) return;
-            SubModule.Log("WOTR stuck unsticker: installed server=" + SubModule.IsServer);
+            SubModule.Log("DADG stuck unsticker: installed server=" + SubModule.IsServer);
         }
 
         internal static void Tick()
@@ -64,7 +64,7 @@ namespace WOTR.CoopAdapter
             if (Distance(pos, safe) < 0.5f) return;
             int r = Interlocked.Increment(ref _rescues);
             if (r <= 10 || r % 25 == 0)
-                SubModule.Log("WOTR stuck unsticker client#" + r);
+                SubModule.Log("DADG stuck unsticker client#" + r);
             main.Position = safe;
             MobilePartyExtensions.ResetPath(main);
         }
@@ -104,7 +104,7 @@ namespace WOTR.CoopAdapter
                 || MobilePartyExtensions.IsPlayerParty(party);
             int r = Interlocked.Increment(ref _rescues);
             if (r <= 10 || r % 25 == 0)
-                SubModule.Log("WOTR stuck unsticker server#" + r + " player=" + isPlayer);
+                SubModule.Log("DADG stuck unsticker server#" + r + " player=" + isPlayer);
             party.Position = safe;
             if (!IsUsable(move))
             {
@@ -132,14 +132,14 @@ namespace WOTR.CoopAdapter
                 }
                 catch (Exception ex)
                 {
-                    SubModule.Log("WOTR stuck unsticker server broadcast failed: " + ex.GetType().Name);
+                    SubModule.Log("DADG stuck unsticker server broadcast failed: " + ex.GetType().Name);
                 }
             }
         }
 
         private static CampaignVec2 FindSafeLandPoint(CampaignVec2 target, CampaignVec2 from)
         {
-            // WOTR settlement gates/rivers are ringed by navmesh faces that are invalid
+            // DADG settlement gates/rivers are ringed by navmesh faces that are invalid
             // for Default navigation.  Advance the party to the FURTHEST usable point
             // along its direction of travel (never backwards), so AI makes forward
             // progress instead of oscillating on a nearest-face-center behind it.

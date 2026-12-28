@@ -2,7 +2,7 @@
 
 [简体中文](README.md) | [English](README.en.md)
 
-**DADG（DellarteDellaGuerra，中文社区常称《玫瑰战争》/ War of the Roses）** 在 Bannerlord Co-op 下的非官方兼容适配层源码仓库。DADG 是模组的正式简称；仓库名、项目与程序集名、DLL 文件名、环境变量和类名中的 `WOTR.*` / `WOTR_*` 是历史技术标识，为兼容既有部署而保留。WOTR 仅作为 War of the Roses 的题材缩写，不再用作模组简称。
+**DADG（DellarteDellaGuerra）** 在 Bannerlord Co-op 下的非官方兼容适配层源码仓库。公开仓库：`DADG.Coop.Compat`。
 
 本仓库只包含我们自己编写的适配器、运行时修复和竞技大赛兼容补丁。它**不包含**《骑马与砍杀 II：霸主》、War Sails、Co-op、DADG 本体、汉化包或任何第三方 DLL、地图数据、存档与游戏资源。使用前请自行合法安装对应游戏与模组。
 
@@ -12,11 +12,11 @@
 
 | 项目 | 位置 | 作用 |
 | --- | --- | --- |
-| WOTR.CoopAdapter | `src/WOTR.CoopAdapter` | 核心适配器：服务端 DADG 程序集桥接、地图边界、天气网格、移动/寻路/城镇进入修复、村庄归属与边界修复、隐私日志策略。 |
-| WOTR.MotionProbe | `src/WOTR.MotionProbe` | 服务端移动 tick 兼容修复。由主适配器的 `SubModule.xml` 作为第二个 `SubModule` 加载；不包含旧诊断采样器，不写探针日志。 |
-| WOTR.TournamentCompat | `src/WOTR.TournamentCompat` | Co-op 对 DADG 竞技大赛（`DadgFightingTournament`）的兼容补丁，含任务侧启动补丁。 |
+| DADG.CoopAdapter | `src/DADG.CoopAdapter` | 核心适配器：服务端 DADG 程序集桥接、地图边界、天气网格、移动/寻路/城镇进入修复、村庄归属与边界修复、隐私日志策略。 |
+| DADG.MotionProbe | `src/DADG.MotionProbe` | 服务端移动 tick 兼容修复。由主适配器的 `SubModule.xml` 作为第二个 `SubModule` 加载；不包含旧诊断采样器，不写探针日志。 |
+| DADG.TournamentCompat | `src/DADG.TournamentCompat` | Co-op 对 DADG 竞技大赛（`DadgFightingTournament`）的兼容补丁，含任务侧启动补丁。 |
 
-`WOTR.MotionProbe.dll` 必须与 `WOTR.CoopAdapter.dll` 放在同一 `bin` 目录。源码编译后共得到 3 个 DLL，详见下方构建与安装。
+`DADG.MotionProbe.dll` 必须与 `DADG.CoopAdapter.dll` 放在同一 `bin` 目录。源码编译后共得到 3 个 DLL，详见下方构建与安装。
 
 ## 测试基线
 
@@ -30,7 +30,7 @@
 - DADG（DellarteDellaGuerra）`v0.2.1.0`
 - DADG_CNs `v1.1.0.0`
 - DADGCrashFixes `v0.1.4.0`
-- WOTR.CoopAdapter / WOTR.MotionProbe / WOTR.TournamentCompat `v0.1.0`
+- DADG.CoopAdapter / DADG.MotionProbe / DADG.TournamentCompat `v0.1.0`
 
 其他版本不保证可用。内部方法改名、签名变化或上游修复后，适配器可能跳过对应补丁或直接失效，详见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 
@@ -40,8 +40,8 @@
 
 | 发布物 | 内容 | 适用对象 |
 | --- | --- | --- |
-| `WOTR.Coop.Compat-v0.1.0-client.zip` | `Modules\WOTR.CoopAdapter`（`WOTR.CoopAdapter.dll`、`WOTR.MotionProbe.dll`、`SubModule.xml`）与 `Modules\WOTR.TournamentCompat`（`WOTR.TournamentCompat.dll`、`SubModule.xml`） | 客户端玩家 |
-| `WOTR.Coop.Compat-v0.1.0-server.zip` | `Modules\WOTR.CoopAdapter`（`WOTR.CoopAdapter.dll`、`WOTR.MotionProbe.dll`、`SubModule.xml`，位于 `Win64_Shipping_Server`） | 专用服务端 |
+| `DADG.Coop.Compat-v0.1.0-client.zip` | `Modules\DADG.CoopAdapter`（`DADG.CoopAdapter.dll`、`DADG.MotionProbe.dll`、`SubModule.xml`）与 `Modules\DADG.TournamentCompat`（`DADG.TournamentCompat.dll`、`SubModule.xml`） | 客户端玩家 |
+| `DADG.Coop.Compat-v0.1.0-server.zip` | `Modules\DADG.CoopAdapter`（`DADG.CoopAdapter.dll`、`DADG.MotionProbe.dll`、`SubModule.xml`，位于 `Win64_Shipping_Server`） | 专用服务端 |
 | `SHA256SUMS.txt` | 两个压缩包与三个 DLL 的 SHA-256 校验值 | 下载校验 |
 
 预编译包只包含本项目自有的 3 个 DLL 与 2 个 `SubModule.xml`，不包含任何第三方 DLL、游戏本体资源、地图数据或存档。**它不是完整的开服包**：客户端玩家解压并启用模块即可；服主/主机除安装第三方模组外，还必须自行准备干净的 DADG 单机 Day-1 存档作为**母版单机存档**，以及匹配的 DADG 服务端 `Main_map` 网格/地形数据。普通加入的朋友不需要母版存档，加入时由 Coop 传输主机存档。源码构建方式见下文。
@@ -64,10 +64,10 @@
 ```powershell
 # 方式一：环境变量（推荐；把占位符替换为实际安装根目录）
 $env:BANNERLORD_DIR = '<Bannerlord 安装根目录>'
-dotnet build .\WOTR.Coop.Compat.sln -c Release
+dotnet build .\DADG.Coop.Compat.sln -c Release
 
 # 方式二：显式属性
-dotnet build .\WOTR.Coop.Compat.sln -c Release -p:BannerlordDir="<Bannerlord 安装根目录>"
+dotnet build .\DADG.Coop.Compat.sln -c Release -p:BannerlordDir="<Bannerlord 安装根目录>"
 ```
 
 `BANNERLORD_DIR` / `BannerlordDir` 指向游戏安装根目录（其下应有 `bin\Win64_Shipping_Client\TaleWorlds.CampaignSystem.dll` 和 `Modules\Coop\bin\Win64_Shipping_Client\0Harmony.dll`）。项目内没有任何硬编码的本机路径；未设置该路径时构建会直接给出明确错误。
@@ -75,9 +75,9 @@ dotnet build .\WOTR.Coop.Compat.sln -c Release -p:BannerlordDir="<Bannerlord 安
 产物：
 
 ```text
-src\WOTR.CoopAdapter\bin\Release\net48\WOTR.CoopAdapter.dll
-src\WOTR.MotionProbe\bin\Release\net48\WOTR.MotionProbe.dll
-src\WOTR.TournamentCompat\bin\Release\net48\WOTR.TournamentCompat.dll
+src\DADG.CoopAdapter\bin\Release\net48\DADG.CoopAdapter.dll
+src\DADG.MotionProbe\bin\Release\net48\DADG.MotionProbe.dll
+src\DADG.TournamentCompat\bin\Release\net48\DADG.TournamentCompat.dll
 ```
 
 ## 安装
@@ -88,26 +88,26 @@ src\WOTR.TournamentCompat\bin\Release\net48\WOTR.TournamentCompat.dll
 
 1. 确认已按 DADG 联机整合包/启动器要求安装好原版游戏、War Sails、Coop、Harmony、UIExtenderEx、DADG、汉化与修复模组。
 2. 将适配器文件放到以下位置：
-   - `Modules\WOTR.CoopAdapter\SubModule.xml`
-   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Client\WOTR.CoopAdapter.dll`
-   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Client\WOTR.MotionProbe.dll`
+   - `Modules\DADG.CoopAdapter\SubModule.xml`
+   - `Modules\DADG.CoopAdapter\bin\Win64_Shipping_Client\DADG.CoopAdapter.dll`
+   - `Modules\DADG.CoopAdapter\bin\Win64_Shipping_Client\DADG.MotionProbe.dll`
 3. 竞技大赛兼容模块（客户端发布包已附带，可按需启用）放入：
-   - `Modules\WOTR.TournamentCompat\SubModule.xml`
-   - `Modules\WOTR.TournamentCompat\bin\Win64_Shipping_Client\WOTR.TournamentCompat.dll`
-4. 按整合包/启动器的顺序启用模块。测试组合的参考顺序为：`Bannerlord.Harmony` → `Bannerlord.UIExtenderEx` → 官方模块 → `Coop` → `WOTR.CoopAdapter` → `DellarteDellaGuerra` → 本地化/崩溃修复补丁；实际请以你使用的整合包和启动器为准，不要改动原有 DADG 文件。
+   - `Modules\DADG.TournamentCompat\SubModule.xml`
+   - `Modules\DADG.TournamentCompat\bin\Win64_Shipping_Client\DADG.TournamentCompat.dll`
+4. 按整合包/启动器的顺序启用模块。测试组合的参考顺序为：`Bannerlord.Harmony` → `Bannerlord.UIExtenderEx` → 官方模块 → `Coop` → `DADG.CoopAdapter` → `DellarteDellaGuerra` → 本地化/崩溃修复补丁；实际请以你使用的整合包和启动器为准，不要改动原有 DADG 文件。
 
 ### 专用服务端
 
 1. 先准备原整合包要求的 DADG 服务端目录、Coop 服务端程序集与专用服务端配置。
 2. **母版单机存档（必须）**：将干净的 DADG 单机 Day-1 存档准备为服务端的 `default_new_game_warsails.sav` 母版（本次实测中，`Server\server-data\Game Saves\default_new_game_warsails.sav` 与 `_runtime\DedicatedServer\Game Saves\default_new_game_warsails.sav` 使用同一份母版）。首次用新 `saveName` 启动时，服务端会克隆它生成独立联机存档；不要把母版当作联机进度直接继续写。原版 War Sails 空白模板不含 DADG 世界数据，不能替代该母版。
 3. 将适配器文件放到以下位置：
-   - `Modules\WOTR.CoopAdapter\SubModule.xml`
-   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server\WOTR.CoopAdapter.dll`
-   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server\WOTR.MotionProbe.dll`
+   - `Modules\DADG.CoopAdapter\SubModule.xml`
+   - `Modules\DADG.CoopAdapter\bin\Win64_Shipping_Server\DADG.CoopAdapter.dll`
+   - `Modules\DADG.CoopAdapter\bin\Win64_Shipping_Server\DADG.MotionProbe.dll`
 4. 服务端同样需要已安装的 DADG 服务端程序集（适配器会从 `Modules\DellarteDellaGuerra\bin\Win64_Shipping_Server` 加载 `DellarteDellaGuerra.Integration.dll`、`Bannerlord.Cannons.dll`、`Bannerlord.PrivateWars.dll`、`PocColor.Integration.dll`）。这些文件不在本仓库中。
-5. **地图数据**：`WotrDedicatedMapPatch` 只会在服务端内存中把地图边界对齐到 DADG 范围，不会复制或改写任何地图文件。服务端所需的匹配地图数据（如替换后的 `Main_map` 网格/地形文件）必须按原整合包/服务端安装步骤另行准备。
-6. 启动服务端时建议显式设置 `WOTR_COOP_SERVER=1`。若服务端目录结构不是标准 `<Game>\Modules\...`，再按需设置 `WOTR_COOP_SERVER_MODULES`、`WOTR_COOP_CLIENT_ROOT` 等变量。
-7. 服务端不需要 `WOTR.TournamentCompat`；该模块缺少 Missions 时会自动跳过客户端任务侧补丁。
+5. **地图数据**：`DadgDedicatedMapPatch` 只会在服务端内存中把地图边界对齐到 DADG 范围，不会复制或改写任何地图文件。服务端所需的匹配地图数据（如替换后的 `Main_map` 网格/地形文件）必须按原整合包/服务端安装步骤另行准备。
+6. 启动服务端时建议显式设置 `DADG_COOP_SERVER=1`。若服务端目录结构不是标准 `<Game>\Modules\...`，再按需设置 `DADG_COOP_SERVER_MODULES`、`DADG_COOP_CLIENT_ROOT` 等变量。
+7. 服务端不需要 `DADG.TournamentCompat`；该模块缺少 Missions 时会自动跳过客户端任务侧补丁。
 
 > 重要：客户端、服务端和所有联机玩家必须使用相同版本的 DADG、Co-op 与适配器源码构建产物。服务端缺少 DADG 母版单机存档会导致新建联机世界数据不完整；地图数据/网格不一致会导致寻路或位置校验问题。不能只部署 DLL 而忽略母版存档与地图数据准备。
 
@@ -115,21 +115,21 @@ src\WOTR.TournamentCompat\bin\Release\net48\WOTR.TournamentCompat.dll
 
 | 变量 | 适用角色 | 说明 |
 | --- | --- | --- |
-| `WOTR_COOP_SERVER` | 服务端 | 设为 `1` 强制按专用服务端运行；否则会尝试从命令行识别 `dedicatedcustomserver` / `DedicatedServer.Windows`。 |
-| `WOTR_COOP_ADAPTER_HOME` | 两端 | 覆盖适配器模块目录（默认取 DLL 所在目录）。 |
-| `WOTR_COOP_ADAPTER_LOG_DIR` | 两端 | 覆盖启动日志目录（默认 `<模块目录>\logs`）。 |
-| `WOTR_COOP_SERVER_MODULES` | 服务端 | 覆盖服务端 `Modules` 根目录；默认从模块目录向上推算。 |
-| `WOTR_COOP_CLIENT_ROOT` | 服务端 | 指向客户端游戏根目录，用于解析仅客户端提供的 UI/反射程序集；标准客户端布局会自动探测。 |
-| `WOTR_COOP_WINDOWSDESKTOP_DIR` | 服务端 | 当服务端缺少 `System.Windows.Forms` 等桌面程序集时，指定其所在目录。 |
-| `WOTR_TOURNAMENT_COMPAT_DISABLE` | 客户端 | 设为 `1`/`true`/`yes`/`on` 可禁用竞技大赛兼容补丁。 |
-| `WOTR_TOURNAMENT_COMPAT` | 客户端 | 设为 `0`/`false`/`off`/`disabled` 可禁用竞技大赛兼容补丁。 |
+| `DADG_COOP_SERVER` | 服务端 | 设为 `1` 强制按专用服务端运行；否则会尝试从命令行识别 `dedicatedcustomserver` / `DedicatedServer.Windows`。 |
+| `DADG_COOP_ADAPTER_HOME` | 两端 | 覆盖适配器模块目录（默认取 DLL 所在目录）。 |
+| `DADG_COOP_ADAPTER_LOG_DIR` | 两端 | 覆盖启动日志目录（默认 `<模块目录>\logs`）。 |
+| `DADG_COOP_SERVER_MODULES` | 服务端 | 覆盖服务端 `Modules` 根目录；默认从模块目录向上推算。 |
+| `DADG_COOP_CLIENT_ROOT` | 服务端 | 指向客户端游戏根目录，用于解析仅客户端提供的 UI/反射程序集；标准客户端布局会自动探测。 |
+| `DADG_COOP_WINDOWSDESKTOP_DIR` | 服务端 | 当服务端缺少 `System.Windows.Forms` 等桌面程序集时，指定其所在目录。 |
+| `DADG_TOURNAMENT_COMPAT_DISABLE` | 客户端 | 设为 `1`/`true`/`yes`/`on` 可禁用竞技大赛兼容补丁。 |
+| `DADG_TOURNAMENT_COMPAT` | 客户端 | 设为 `0`/`false`/`off`/`disabled` 可禁用竞技大赛兼容补丁。 |
 
 ## 日志与隐私
 
-- `WOTR.CoopAdapter` 默认只向模块目录下的 `logs\adapter.log` 与 `logs\adapter_boot.log` 写运行状态，日志路径可通过环境变量覆盖。
-- 正常日志只保留阶段、结果、异常类型名、计数等聚合信息；不记录命令行参数、SteamID、玩家名、服务器地址、令牌、原始坐标、完整异常堆栈或本机绝对路径。日志输出前还会经过 `WotrPrivacy` 的路径/坐标脱敏。
-- `WOTR.MotionProbe` 只在成功移除 Coop 前缀或失败时向控制台输出一条类型/计数状态，不安装旧版 `motion_probe.log` 诊断采样器，也不写文件。
-- `WOTR.TournamentCompat` 仅向控制台/Debug 输出补丁状态，不创建日志文件。
+- `DADG.CoopAdapter` 默认只向模块目录下的 `logs\adapter.log` 与 `logs\adapter_boot.log` 写运行状态，日志路径可通过环境变量覆盖。
+- 正常日志只保留阶段、结果、异常类型名、计数等聚合信息；不记录命令行参数、SteamID、玩家名、服务器地址、令牌、原始坐标、完整异常堆栈或本机绝对路径。日志输出前还会经过 `DadgPrivacy` 的路径/坐标脱敏。
+- `DADG.MotionProbe` 只在成功移除 Coop 前缀或失败时向控制台输出一条类型/计数状态，不安装旧版 `motion_probe.log` 诊断采样器，也不写文件。
+- `DADG.TournamentCompat` 仅向控制台/Debug 输出补丁状态，不创建日志文件。
 - 第三方模组（Coop、DADG、专用服务端等）自己的日志不在本仓库控制范围内。
 
 ## 开发与文档
@@ -140,7 +140,7 @@ src\WOTR.TournamentCompat\bin\Release\net48\WOTR.TournamentCompat.dll
 提交前请至少运行：
 
 ```powershell
-dotnet build .\WOTR.Coop.Compat.sln -c Release
+dotnet build .\DADG.Coop.Compat.sln -c Release
 ```
 
 ## 许可与声明

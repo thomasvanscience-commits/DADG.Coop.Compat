@@ -1,8 +1,8 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <TargetFramework>net48</TargetFramework>
-    <AssemblyName>WOTR.CoopAdapter</AssemblyName>
-    <RootNamespace>WOTR.CoopAdapter</RootNamespace>
+    <AssemblyName>DADG.TournamentCompat</AssemblyName>
+    <RootNamespace>DADG.TournamentCompat</RootNamespace>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
     <Optimize>true</Optimize>
@@ -37,10 +37,6 @@
     </Reference>
     <Reference Include="TaleWorlds.DotNet">
       <HintPath>$(BannerlordDir)\bin\Win64_Shipping_Client\TaleWorlds.DotNet.dll</HintPath>
-      <Private>false</Private>
-    </Reference>
-    <Reference Include="GameInterface">
-      <HintPath>$(BannerlordDir)\Modules\Coop\bin\Win64_Shipping_Client\GameInterface.dll</HintPath>
       <Private>false</Private>
     </Reference>
   </ItemGroup>

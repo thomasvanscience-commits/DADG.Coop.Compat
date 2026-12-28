@@ -6,7 +6,7 @@ using HarmonyLib;
 using TaleWorlds.CampaignSystem;
 using TaleWorlds.MountAndBlade;
 
-namespace WOTR.MotionProbe
+namespace DADG.MotionProbe
 {
     /// <summary>
     /// Server-only compatibility repair for Coop v0.1.9's moving-party tick prefix.
@@ -41,7 +41,7 @@ namespace WOTR.MotionProbe
         {
             try
             {
-                if (string.Equals(Environment.GetEnvironmentVariable("WOTR_COOP_SERVER"), "1", StringComparison.Ordinal))
+                if (string.Equals(Environment.GetEnvironmentVariable("DADG_COOP_SERVER"), "1", StringComparison.Ordinal))
                     return true;
                 string[] args = Environment.GetCommandLineArgs();
                 foreach (string arg in args)
@@ -84,7 +84,7 @@ namespace WOTR.MotionProbe
                 }
                 if (owners.Count == 0) return;
 
-                var harmony = new Harmony("wotr.motionprobe.vanilla-moving-tick");
+                var harmony = new Harmony("dadg.motionprobe.vanilla-moving-tick");
                 foreach (string owner in owners)
                     harmony.Unpatch(tick, HarmonyPatchType.Prefix, owner);
 
@@ -101,12 +101,12 @@ namespace WOTR.MotionProbe
                 }
 
                 Interlocked.Exchange(ref _applied, 1);
-                Console.WriteLine("[WOTR.MotionProbe] removed Coop moving-party prefix owners=" + owners.Count +
+                Console.WriteLine("[DADG.MotionProbe] removed Coop moving-party prefix owners=" + owners.Count +
                     "; vanilla tick with cache write-back is active");
             }
             catch (Exception ex)
             {
-                Console.WriteLine("[WOTR.MotionProbe] tick-fix failed: " + ex.GetType().Name);
+                Console.WriteLine("[DADG.MotionProbe] tick-fix failed: " + ex.GetType().Name);
             }
         }
     }

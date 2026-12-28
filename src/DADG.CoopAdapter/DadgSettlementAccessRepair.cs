@@ -9,20 +9,20 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Library;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
-    /// Server-only guard for WOTR's settlement encounter validation.
+    /// Server-only guard for DADG's settlement encounter validation.
     ///
     /// Co-op's SettlementEncounterDistanceValidator validates the server-side
-    /// MobileParty.Position against the settlement gate.  On the WOTR map the
+    /// MobileParty.Position against the settlement gate.  On the DADG map the
     /// server's navmesh position can lag dozens of units behind the owning
     /// client's real position around large towns, so entry is rejected and the
     /// client is snapped back.  Before validation, align the player's server
     /// position with the client's latest authoritative PartyPosition when the
     /// client is genuinely at the gate.
     /// </summary>
-    internal static class WotrSettlementAccessRepair
+    internal static class DadgSettlementAccessRepair
     {
         private static int _installed;
         private static int _aligns;
@@ -41,7 +41,7 @@ namespace WOTR.CoopAdapter
                 if (validator == null)
                 {
                     if (Interlocked.Exchange(ref _missingLogged, 1) == 0)
-                        SubModule.Log("WOTR settlement access repair: validator not available yet (waiting for Coop.Core)");
+                        SubModule.Log("DADG settlement access repair: validator not available yet (waiting for Coop.Core)");
                     Interlocked.Exchange(ref _installed, 0);
                     return;
                 }
@@ -52,18 +52,18 @@ namespace WOTR.CoopAdapter
                     null);
                 if (target == null)
                 {
-                    SubModule.Log("WOTR settlement access repair: TryValidate not found");
+                    SubModule.Log("DADG settlement access repair: TryValidate not found");
                     Interlocked.Exchange(ref _installed, 0);
                     return;
                 }
-                var harmony = new Harmony("wotr.coop.adapter.settlementaccess.server");
-                harmony.Patch(target, prefix: new HarmonyMethod(typeof(WotrSettlementAccessRepair).GetMethod(
+                var harmony = new Harmony("dadg.coop.adapter.settlementaccess.server");
+                harmony.Patch(target, prefix: new HarmonyMethod(typeof(DadgSettlementAccessRepair).GetMethod(
                     "TryValidatePrefix", BindingFlags.NonPublic | BindingFlags.Static)));
-                SubModule.Log("WOTR settlement access repair: installed server-only validation guard");
+                SubModule.Log("DADG settlement access repair: installed server-only validation guard");
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR settlement access repair setup failed: " + ex.GetType().Name);
+                SubModule.Log("DADG settlement access repair setup failed: " + ex.GetType().Name);
                 Interlocked.Exchange(ref _installed, 0);
             }
         }
@@ -76,7 +76,7 @@ namespace WOTR.CoopAdapter
                 if (!MobilePartyExtensions.IsPlayerParty(party)
                     && !string.Equals(party.StringId, "Player", StringComparison.Ordinal)) return;
                 CampaignVec2 clientPos;
-                if (!WotrNavigationRepair.TryGetLastClientPosition(out clientPos)) return;
+                if (!DadgNavigationRepair.TryGetLastClientPosition(out clientPos)) return;
                 if (party.IsCurrentlyAtSea || party.IsTargetingPort || party.HasNavalNavigationCapability) return;
 
                 CampaignVec2 gate = settlement.GatePosition;
@@ -92,13 +92,13 @@ namespace WOTR.CoopAdapter
                 int n = Interlocked.Increment(ref _aligns);
                 if (n <= 15 || (n % 25) == 0)
                 {
-                    SubModule.Log("WOTR settlement access repair#" + n + " aligned player before validation");
+                    SubModule.Log("DADG settlement access repair#" + n + " aligned player before validation");
                 }
             }
             catch (Exception ex)
             {
                 if (Interlocked.Increment(ref _errors) <= 5)
-                    SubModule.Log("WOTR settlement access repair prefix failed: " + ex.GetType().Name);
+                    SubModule.Log("DADG settlement access repair prefix failed: " + ex.GetType().Name);
             }
         }
 

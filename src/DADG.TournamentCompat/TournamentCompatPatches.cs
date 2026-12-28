@@ -7,11 +7,11 @@ using HarmonyLib;
 using TaleWorlds.CampaignSystem.TournamentGames;
 using TaleWorlds.Core;
 
-namespace WOTR.TournamentCompat
+namespace DADG.TournamentCompat
 {
     internal static class TournamentCompatPatches
     {
-        private const string HarmonyId = "wotr.tournamentcompat";
+        private const string HarmonyId = "dadg.tournamentcompat";
         private const string FightTypeName = "TaleWorlds.CampaignSystem.TournamentGames.FightTournamentGame";
         private const string DadgFightingTypeName = "DellarteDellaGuerra.Tournament.Api.DadgFightingTournament";
 
@@ -362,7 +362,7 @@ namespace WOTR.TournamentCompat
 
         private static bool IsDisabledByEnvironment()
         {
-            string disable = Environment.GetEnvironmentVariable("WOTR_TOURNAMENT_COMPAT_DISABLE");
+            string disable = Environment.GetEnvironmentVariable("DADG_TOURNAMENT_COMPAT_DISABLE");
             if (!string.IsNullOrEmpty(disable) &&
                 (disable == "1" || disable.Equals("true", StringComparison.OrdinalIgnoreCase) ||
                  disable.Equals("yes", StringComparison.OrdinalIgnoreCase) ||
@@ -371,7 +371,7 @@ namespace WOTR.TournamentCompat
                 return true;
             }
 
-            string toggle = Environment.GetEnvironmentVariable("WOTR_TOURNAMENT_COMPAT");
+            string toggle = Environment.GetEnvironmentVariable("DADG_TOURNAMENT_COMPAT");
             if (!string.IsNullOrEmpty(toggle) &&
                 (toggle == "0" || toggle.Equals("false", StringComparison.OrdinalIgnoreCase) ||
                  toggle.Equals("off", StringComparison.OrdinalIgnoreCase) ||
@@ -385,7 +385,7 @@ namespace WOTR.TournamentCompat
 
         public static void Log(string message)
         {
-            string line = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "] [WOTR.TournamentCompat] " + message;
+            string line = "[" + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss.fff") + "] [DADG.TournamentCompat] " + message;
             try
             {
                 Console.WriteLine(line);

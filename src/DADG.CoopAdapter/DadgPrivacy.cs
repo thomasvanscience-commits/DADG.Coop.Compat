@@ -1,14 +1,14 @@
 using System;
 using System.Text.RegularExpressions;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
     /// Central output policy for the adapter. Normal logs are aggregate operational
-    /// messages only. Detailed probes are opt-in through WOTR_COOP_DIAG=1 and still
+    /// messages only. Detailed probes are opt-in through DADG_COOP_DIAG=1 and still
     /// pass through the same redaction before reaching disk.
     /// </summary>
-    internal static class WotrPrivacy
+    internal static class DadgPrivacy
     {
         private static readonly Regex WindowsPath = new Regex(
             @"[A-Za-z]:\\[^\s""'<>|,;\)\]]+", RegexOptions.Compiled);
@@ -22,7 +22,7 @@ namespace WOTR.CoopAdapter
 
         internal static bool DiagnosticsEnabled
         {
-            get { return string.Equals(Environment.GetEnvironmentVariable("WOTR_COOP_DIAG"), "1", StringComparison.Ordinal); }
+            get { return string.Equals(Environment.GetEnvironmentVariable("DADG_COOP_DIAG"), "1", StringComparison.Ordinal); }
         }
 
         /// <summary>Removes local paths and coordinate pairs from any log message.</summary>

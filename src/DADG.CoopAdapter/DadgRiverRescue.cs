@@ -9,7 +9,7 @@ using TaleWorlds.CampaignSystem.Party;
 using TaleWorlds.CampaignSystem.Settlements;
 using TaleWorlds.Library;
 
-namespace WOTR.CoopAdapter
+namespace DADG.CoopAdapter
 {
     /// <summary>
     /// Server-only safety net that extracts land parties (especially the player)
@@ -23,7 +23,7 @@ namespace WOTR.CoopAdapter
     /// usable land position, then broadcasts a forced position to clients through
     /// the same PartyBehaviorChangeAttempted message Co-op uses.
     /// </summary>
-    internal static class WotrRiverRescue
+    internal static class DadgRiverRescue
     {
         private const MobileParty.NavigationType Land = MobileParty.NavigationType.Default;
         private static DateTime _lastCheck = DateTime.MinValue;
@@ -56,14 +56,14 @@ namespace WOTR.CoopAdapter
                 catch (Exception ex)
                 {
                     if (Interlocked.Increment(ref _errors) <= 5)
-                        SubModule.Log("WOTR river rescue watcher failed: " + ex.GetType().Name);
+                        SubModule.Log("DADG river rescue watcher failed: " + ex.GetType().Name);
                 }
             }
             TickBounds(now);
         }
 
         /// <summary>
-        /// The WOTR settlements.xml contains Scottish villages with posY up to
+        /// The DADG settlements.xml contains Scottish villages with posY up to
         /// 1076.7, while the dedicated server's terrain is 1040x1040. Parties
         /// spawned near those villages leave the terrain grid, which triggers
         /// out-of-bounds weather/navmesh queries and ultimately a native access
@@ -120,20 +120,20 @@ namespace WOTR.CoopAdapter
                         int count = Interlocked.Increment(ref _boundsRescues);
                         if (count <= 10 || (count % 100) == 0)
                         {
-                            SubModule.Log("WOTR bounds guard#" + count + " moved a party via " + method);
+                            SubModule.Log("DADG bounds guard#" + count + " moved a party via " + method);
                         }
                     }
                     catch (Exception partyEx)
                     {
                         int n = Interlocked.Increment(ref _errors);
-                        if (n <= 5) SubModule.Log("WOTR bounds guard party error: " + partyEx.GetType().Name);
+                        if (n <= 5) SubModule.Log("DADG bounds guard party error: " + partyEx.GetType().Name);
                     }
                 }
             }
             catch (Exception ex)
             {
                 int n = Interlocked.Increment(ref _errors);
-                if (n <= 5) SubModule.Log("WOTR bounds guard failed: " + ex.GetType().Name);
+                if (n <= 5) SubModule.Log("DADG bounds guard failed: " + ex.GetType().Name);
             }
         }
 
@@ -148,7 +148,7 @@ namespace WOTR.CoopAdapter
             // server's nearest land point and broadcasting it would drag the
             // player backwards. SyncClientPosition keeps the server aligned to
             // the client instead.
-            if (WotrNavigationRepair.IsClientAuthoritative(party)) return;
+            if (DadgNavigationRepair.IsClientAuthoritative(party)) return;
 
             CampaignVec2 pos = party.Position;
             if (IsUsable(pos)) return;
@@ -158,7 +158,7 @@ namespace WOTR.CoopAdapter
             if (!TryFindUsablePosition(pos, out destination, out method))
             {
                 int n = Interlocked.Increment(ref _errors);
-                if (n <= 5) SubModule.Log("WOTR river rescue: no usable land spot");
+                if (n <= 5) SubModule.Log("DADG river rescue: no usable land spot");
                 return;
             }
 
@@ -167,7 +167,7 @@ namespace WOTR.CoopAdapter
             PublishForcedPosition(party);
 
             int count = Interlocked.Increment(ref _rescues);
-            SubModule.Log("WOTR river rescue#" + count + " moved a party via " + method);
+            SubModule.Log("DADG river rescue#" + count + " moved a party via " + method);
         }
 
         /// <summary>
@@ -259,7 +259,7 @@ namespace WOTR.CoopAdapter
                 Type messageType = FindType("GameInterface.Services.MobileParties.Messages.Behavior.PartyBehaviorChangeAttempted");
                 if (messageType == null)
                 {
-                    SubModule.Log("WOTR river rescue: PartyBehaviorChangeAttempted type not found");
+                    SubModule.Log("DADG river rescue: PartyBehaviorChangeAttempted type not found");
                     return;
                 }
                 object message = Activator.CreateInstance(messageType);
@@ -286,14 +286,14 @@ namespace WOTR.CoopAdapter
                 }
                 if (broker == null || publish == null)
                 {
-                    SubModule.Log("WOTR river rescue: MessageBroker.Publish<T> not found");
+                    SubModule.Log("DADG river rescue: MessageBroker.Publish<T> not found");
                     return;
                 }
                 publish.Invoke(broker, new object[] { party, message });
             }
             catch (Exception ex)
             {
-                SubModule.Log("WOTR river rescue: forced-position sync failed: " + ex.GetType().Name);
+                SubModule.Log("DADG river rescue: forced-position sync failed: " + ex.GetType().Name);
             }
         }
 
