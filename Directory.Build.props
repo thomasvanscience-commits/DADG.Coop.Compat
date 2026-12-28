@@ -1,0 +1,9 @@
+<Project>
+  <PropertyGroup>
+    <BannerlordDir Condition="'$(BannerlordDir)' == ''">$(BANNERLORD_DIR)</BannerlordDir>
+  </PropertyGroup>
+  <Target Name="ValidateBannerlordDir" BeforeTargets="BeforeBuild">
+    <Error Condition="'$(BannerlordDir)' == ''" Text="BannerlordDir is not set. Pass -p:BannerlordDir=&quot;&lt;Bannerlord install root&gt;&quot; or set the BANNERLORD_DIR environment variable." />
+    <Error Condition="!Exists('$(BannerlordDir)\bin\Win64_Shipping_Client\TaleWorlds.CampaignSystem.dll')" Text="BannerlordDir does not point at a Bannerlord install: $(BannerlordDir)" />
+  </Target>
+</Project>

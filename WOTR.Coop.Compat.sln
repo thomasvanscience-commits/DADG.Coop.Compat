@@ -1,0 +1,41 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{CAC99C7B-B923-46B8-8553-B33F7875E289}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WOTR.CoopAdapter", "src\WOTR.CoopAdapter\WOTR.CoopAdapter.csproj", "{2D58891C-4846-4361-976F-EBE221E27CBB}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WOTR.MotionProbe", "src\WOTR.MotionProbe\WOTR.MotionProbe.csproj", "{A8329C90-19DC-4156-819A-99F50BF0222C}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "WOTR.TournamentCompat", "src\WOTR.TournamentCompat\WOTR.TournamentCompat.csproj", "{1D00B734-BC55-4274-B2C0-72022A697973}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{2D58891C-4846-4361-976F-EBE221E27CBB}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{2D58891C-4846-4361-976F-EBE221E27CBB}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{2D58891C-4846-4361-976F-EBE221E27CBB}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{2D58891C-4846-4361-976F-EBE221E27CBB}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A8329C90-19DC-4156-819A-99F50BF0222C}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A8329C90-19DC-4156-819A-99F50BF0222C}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A8329C90-19DC-4156-819A-99F50BF0222C}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A8329C90-19DC-4156-819A-99F50BF0222C}.Release|Any CPU.Build.0 = Release|Any CPU
+		{1D00B734-BC55-4274-B2C0-72022A697973}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{1D00B734-BC55-4274-B2C0-72022A697973}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{1D00B734-BC55-4274-B2C0-72022A697973}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{1D00B734-BC55-4274-B2C0-72022A697973}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{2D58891C-4846-4361-976F-EBE221E27CBB} = {CAC99C7B-B923-46B8-8553-B33F7875E289}
+		{A8329C90-19DC-4156-819A-99F50BF0222C} = {CAC99C7B-B923-46B8-8553-B33F7875E289}
+		{1D00B734-BC55-4274-B2C0-72022A697973} = {CAC99C7B-B923-46B8-8553-B33F7875E289}
+	EndGlobalSection
+EndGlobal

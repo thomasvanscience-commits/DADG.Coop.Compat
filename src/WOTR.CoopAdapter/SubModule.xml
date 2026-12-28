@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Module xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://raw.githubusercontent.com/BUTR/Bannerlord.XmlSchemas/master/SubModule.xsd">
+  <Id value="WOTR.CoopAdapter" />
+  <Name value="WOTR Co-op Adapter" />
+  <Version value="v0.1.0" />
+  <DefaultModule value="false" />
+  <ModuleCategory value="Singleplayer" />
+  <ModuleType value="Community" />
+  <DependedModules>
+    <DependedModule Id="Bannerlord.Harmony" DependentVersion="v2.4.3.251" />
+  </DependedModules>
+  <DependedModuleMetadatas>
+    <DependedModuleMetadata id="Bannerlord.Harmony" order="LoadBeforeThis" version="v2.4.3.251" />
+    <DependedModuleMetadata id="Native" order="LoadAfterThis" version="v1.5.7.*" optional="true" />
+    <DependedModuleMetadata id="SandBoxCore" order="LoadAfterThis" version="v1.5.7.*" optional="true" />
+    <DependedModuleMetadata id="Sandbox" order="LoadAfterThis" version="v1.5.7.*" optional="true" />
+    <DependedModuleMetadata id="StoryMode" order="LoadAfterThis" version="v1.5.7.*" optional="true" />
+    <DependedModuleMetadata id="CustomBattle" order="LoadAfterThis" version="v1.5.7.*" optional="true" />
+  </DependedModuleMetadatas>
+  <SubModules>
+    <SubModule>
+      <Name value="WOTR.CoopAdapter" />
+      <DLLName value="WOTR.CoopAdapter.dll" />
+      <SubModuleClassType value="WOTR.CoopAdapter.SubModule" />
+      <Assemblies />
+      <Tags />
+    </SubModule>
+    <SubModule>
+      <Name value="WOTR.MotionProbe" />
+      <DLLName value="WOTR.MotionProbe.dll" />
+      <SubModuleClassType value="WOTR.MotionProbe.SubModule" />
+      <Assemblies />
+      <Tags />
+    </SubModule>
+  </SubModules>
+</Module>
