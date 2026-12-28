@@ -32,6 +32,18 @@
 
 其他版本不保证可用。内部方法改名、签名变化或上游修复后，适配器可能跳过对应补丁或直接失效，详见 [docs/COMPATIBILITY.md](docs/COMPATIBILITY.md)。
 
+## 预编译发布包
+
+除源码外，GitHub Releases 提供由对应版本 tag 的源码编译的预编译包（当前版本 `v0.1.0`），适合不想安装 .NET SDK 的玩家：
+
+| 发布物 | 内容 | 适用对象 |
+| --- | --- | --- |
+| `WOTR.Coop.Compat-v0.1.0-client.zip` | `Modules\WOTR.CoopAdapter`（`WOTR.CoopAdapter.dll`、`WOTR.MotionProbe.dll`、`SubModule.xml`）与 `Modules\WOTR.TournamentCompat`（`WOTR.TournamentCompat.dll`、`SubModule.xml`） | 客户端玩家 |
+| `WOTR.Coop.Compat-v0.1.0-server.zip` | `Modules\WOTR.CoopAdapter`（`WOTR.CoopAdapter.dll`、`WOTR.MotionProbe.dll`、`SubModule.xml`，位于 `Win64_Shipping_Server`） | 专用服务端 |
+| `SHA256SUMS.txt` | 两个压缩包与三个 DLL 的 SHA-256 校验值 | 下载校验 |
+
+预编译包只包含本项目自有的 3 个 DLL 与 2 个 `SubModule.xml`，不包含任何第三方 DLL、游戏本体资源、地图数据或存档。将压缩包解压到游戏根目录（其下应有 `Modules\`）并按下方步骤确认模块已启用即可；服务端所需的匹配地图数据仍需按原整合包另行准备。源码构建方式见下文。
+
 ## 构建
 
 ### 环境
@@ -66,27 +78,27 @@ src\WOTR.TournamentCompat\bin\Release\net48\WOTR.TournamentCompat.dll
 
 ## 安装
 
-仓库只发布源码；以下为自行编译后的部署方式。部署前请备份现有模组目录与存档。
+仓库主分支只托管源码，不提交二进制文件；预编译包仅在 GitHub Releases 发布。直接使用预编译包的玩家解压后按下列目录结构确认文件即可；自行编译时按同样的目录结构复制产物。部署前请备份现有模组目录与存档。
 
 ### 客户端
 
 1. 确认已按 WOTR 联机整合包/启动器要求安装好原版游戏、War Sails、Coop、Harmony、UIExtenderEx、WOTR、汉化与修复模组。
-2. 创建或复用 `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Client`，放入：
-   - `WOTR.CoopAdapter.dll`
-   - `WOTR.MotionProbe.dll`
-   - `src\WOTR.CoopAdapter\SubModule.xml`
-3. 如需竞技大赛兼容，在 `Modules\WOTR.TournamentCompat\bin\Win64_Shipping_Client` 放入：
-   - `WOTR.TournamentCompat.dll`
-   - `src\WOTR.TournamentCompat\SubModule.xml`
+2. 将适配器文件放到以下位置：
+   - `Modules\WOTR.CoopAdapter\SubModule.xml`
+   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Client\WOTR.CoopAdapter.dll`
+   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Client\WOTR.MotionProbe.dll`
+3. 竞技大赛兼容模块（客户端发布包已附带，可按需启用）放入：
+   - `Modules\WOTR.TournamentCompat\SubModule.xml`
+   - `Modules\WOTR.TournamentCompat\bin\Win64_Shipping_Client\WOTR.TournamentCompat.dll`
 4. 按整合包/启动器的顺序启用模块。测试组合的参考顺序为：`Bannerlord.Harmony` → `Bannerlord.UIExtenderEx` → 官方模块 → `Coop` → `WOTR.CoopAdapter` → `DellarteDellaGuerra` → 本地化/崩溃修复补丁；实际请以你使用的整合包和启动器为准，不要改动原有 WOTR 文件。
 
 ### 专用服务端
 
 1. 先准备原整合包要求的 WOTR 服务端目录、Coop 服务端程序集与专用服务端配置。
-2. 创建或复用 `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server`，放入：
-   - `WOTR.CoopAdapter.dll`
-   - `WOTR.MotionProbe.dll`
-   - `src\WOTR.CoopAdapter\SubModule.xml`
+2. 将适配器文件放到以下位置：
+   - `Modules\WOTR.CoopAdapter\SubModule.xml`
+   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server\WOTR.CoopAdapter.dll`
+   - `Modules\WOTR.CoopAdapter\bin\Win64_Shipping_Server\WOTR.MotionProbe.dll`
 3. 服务端同样需要已安装的 WOTR 服务端程序集（适配器会从 `Modules\DellarteDellaGuerra\bin\Win64_Shipping_Server` 加载 `DellarteDellaGuerra.Integration.dll`、`Bannerlord.Cannons.dll`、`Bannerlord.PrivateWars.dll`、`PocColor.Integration.dll`）。这些文件不在本仓库中。
 4. **地图数据**：`WotrDedicatedMapPatch` 只会在服务端内存中把地图边界对齐到 WOTR 范围，不会复制或改写任何地图文件。服务端所需的匹配地图数据（如替换后的 `Main_map` 网格/地形文件）必须按原整合包/服务端安装步骤另行准备。
 5. 启动服务端时建议显式设置 `WOTR_COOP_SERVER=1`。若服务端目录结构不是标准 `<Game>\Modules\...`，再按需设置 `WOTR_COOP_SERVER_MODULES`、`WOTR_COOP_CLIENT_ROOT` 等变量。
