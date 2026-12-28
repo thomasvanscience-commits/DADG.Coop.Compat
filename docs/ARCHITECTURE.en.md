@@ -4,7 +4,7 @@
 
 ## Overview
 
-WOTR is a large total conversion whose map size, factions, village ownership, tournaments, and navmesh differ from vanilla. Several server-side validations, pathfinding fixes, and session sync logic in Bannerlord Co-op v0.1.9 were written for vanilla assumptions; the dedicated server also loads WOTR differently from the client. This adapter modifies no third-party files; it only installs in-process patches and corrects runtime object state.
+DADG (DellarteDellaGuerra) is a large total conversion whose map size, factions, village ownership, tournaments, and navmesh differ from vanilla. Several server-side validations, pathfinding fixes, and session sync logic in Bannerlord Co-op v0.1.9 were written for vanilla assumptions; the dedicated server also loads DADG differently from the client. This adapter modifies no third-party files; it only installs in-process patches and corrects runtime object state.
 
 ```text
 Client Bannerlord
@@ -16,7 +16,7 @@ Client Bannerlord
 
 Dedicated server Bannerlord
   └─ WOTR.CoopAdapter.dll (SubModule)
-       ├─ loads WOTR server assemblies and supplies server DI/fallback paths
+       ├─ loads DADG server assemblies and supplies server DI/fallback paths
        ├─ repairs server map extents, weather grid, pathfinding/town-entry state
        └─ WOTR.MotionProbe: restores the vanilla movement tick with cache write-back
 
@@ -36,22 +36,22 @@ Entry point is `SubModule` (`src/WOTR.CoopAdapter/SubModule.cs`):
 
 Server lifecycle bridge and generic compatibility layer:
 
-- Client: the original WOTR module is loaded by Bannerlord itself; this class only installs generic null/lifecycle guards and returns.
-- Server: loads WOTR's Integration, Cannons, PrivateWars, and PocColor assemblies from `DellarteDellaGuerra\bin\Win64_Shipping_Server` and invokes their loaders; fills in server DI registrations and fallback paths where needed.
+- Client: the original DADG module is loaded by Bannerlord itself; this class only installs generic null/lifecycle guards and returns.
+- Server: loads DADG's Integration, Cannons, PrivateWars, and PocColor assemblies from `DellarteDellaGuerra\bin\Win64_Shipping_Server` and invokes their loaders; fills in server DI registrations and fallback paths where needed.
 - In-memory compatibility guards include: missing skill data, trade/vanilla quest loading, AI access-target refresh, AutoSync null protection, NavalDLC safe-zone/fishing reinforcements, filtering client-only module validation, campaign lifecycle callback isolation, etc.
 
 ### Map and simulation
 
 | Class | Responsibility |
 | --- | --- |
-| `WotrDedicatedMapPatch` | When WarSails is enabled on the server, the dedicated loader reads NavalDLC's lightweight `Main_map`; a Harmony postfix makes `DedicatedServer.MapExtents` use WOTR extents `borderMin [0,0]`, `borderMax [1000,1120]`, `borderMaxHeight 620`, `terrainSize [1120,1120]`. Changes only the in-memory result, not map files. |
+| `WotrDedicatedMapPatch` | When WarSails is enabled on the server, the dedicated loader reads NavalDLC's lightweight `Main_map`; a Harmony postfix makes `DedicatedServer.MapExtents` use DADG extents `borderMin [0,0]`, `borderMax [1000,1120]`, `borderMaxHeight 620`, `terrainSize [1120,1120]`. Changes only the in-memory result, not map files. |
 | `WotrWeatherGridGuard` | Server weather-node grid bounds protection: server-side clamp of `DefaultMapWeatherModel` node position calculation to avoid out-of-range coordinates causing `IndexOutOfRangeException` that interrupts the movement tick. |
 | `WotrNavigationRepair` | Server discrete-command repair: Co-op behavior snapshots may mark inland targets as non-land, which vanilla then treats as a naval target and fails to pathfind. After `MobilePartyBehaviorSnapshot.ApplyBehavior` completes, this class corrects the player's land-navigation domain flag; it also repairs AI movement targets. Does not modify the parallel movement pipeline. |
 | `WotrRiverRescue` | Server safety net: periodically checks land parties stuck on river/lake/invalid navmesh faces, moves them to the nearest usable land, and resets their path. |
-| `WotrStuckUnsticker` | Fixes WOTR town-gate navmesh island deadlocks: moves land parties near their target but with `_aiPathNotFound` (players and AI villagers/patrols) to the nearest valid land navmesh face center and clears the path cache. |
+| `WotrStuckUnsticker` | Fixes DADG town-gate navmesh island deadlocks: moves land parties near their target but with `_aiPathNotFound` (players and AI villagers/patrols) to the nearest valid land navmesh face center and clears the path cache. |
 | `WotrSettlementAccessRepair` | Server town-entry validation guard: before validation, aligns the server-side player position to the latest authoritative client position, avoiding rejection and rubber-banding at large town gates due to stale server positions. |
 | `WotrForcedPositionGuard` | Intercepts stale Co-op forced-position packets so a player walking on land is not pulled back to an old navmesh face center; intentional teleports larger than 150 units (town/port transitions) are still allowed. |
-| `WotrVillageBoundRepair` | Repairs `Village.Bound` links lost after Co-op save deserialization, and initializes town/castle owning factions from WOTR's `settlements.xml`; does not overwrite WOTR faction ownership already conquered by players. On the server it can also load missing faction/clan data from XML. Game XML is read-only. |
+| `WotrVillageBoundRepair` | Repairs `Village.Bound` links lost after Co-op save deserialization, and initializes town/castle owning factions from DADG's `settlements.xml`; does not overwrite DADG faction ownership already conquered by players. On the server it can also load missing faction/clan data from XML. Game XML is read-only. |
 
 ### Privacy and logging
 

@@ -4,7 +4,7 @@
 
 ## 总览
 
-WOTR 是大型 total conversion，地图尺寸、势力、村庄归属、竞技大赛与寻路网格都不同于原版。Bannerlord Co-op v0.1.9 的若干服务端校验、寻路修复和会话同步按原版假设编写；专用服务端对 WOTR 的加载路径又与客户端不同。本适配器不修改任何第三方文件，只在进程内加载补丁并修正运行期对象状态。
+DADG（DellarteDellaGuerra）是大型 total conversion，地图尺寸、势力、村庄归属、竞技大赛与寻路网格都不同于原版。Bannerlord Co-op v0.1.9 的若干服务端校验、寻路修复和会话同步按原版假设编写；专用服务端对 DADG 的加载路径又与客户端不同。本适配器不修改任何第三方文件，只在进程内加载补丁并修正运行期对象状态。
 
 ```text
 客户端 Bannerlord
@@ -16,7 +16,7 @@ WOTR 是大型 total conversion，地图尺寸、势力、村庄归属、竞技�
 
 专用服务端 Bannerlord
   └─ WOTR.CoopAdapter.dll (SubModule)
-       ├─ 加载 WOTR 服务端程序集并补齐服务端 DI/回退路径
+       ├─ 加载 DADG 服务端程序集并补齐服务端 DI/回退路径
        ├─ 修复服务端地图边界、天气网格、寻路/进入城镇状态
        └─ WOTR.MotionProbe: 恢复带缓存回写的原版移动 tick
 
@@ -36,22 +36,22 @@ WOTR 是大型 total conversion，地图尺寸、势力、村庄归属、竞技�
 
 服务端生命周期桥接与通用兼容层：
 
-- 客户端：原版 WOTR 模块由 Bannerlord 自己加载，本类只安装通用空值/生命周期守卫后返回。
-- 服务端：从 `DellarteDellaGuerra\bin\Win64_Shipping_Server` 加载 WOTR 的 Integration、Cannons、PrivateWars、PocColor 程序集并调用其加载器；必要时补齐服务端 DI 注册与回退路径。
+- 客户端：原版 DADG 模块由 Bannerlord 自己加载，本类只安装通用空值/生命周期守卫后返回。
+- 服务端：从 `DellarteDellaGuerra\bin\Win64_Shipping_Server` 加载 DADG 的 Integration、Cannons、PrivateWars、PocColor 程序集并调用其加载器；必要时补齐服务端 DI 注册与回退路径。
 - 内存中的兼容守卫包括：技能数据缺失、贸易/原版任务加载、AI 访问目标刷新、AutoSync 空值保护、NavalDLC 安全区/捕鱼增援、客户端专属模块校验过滤、战役生命周期回调隔离等。
 
 ### 地图与模拟
 
 | 类 | 职责 |
 | --- | --- |
-| `WotrDedicatedMapPatch` | 服务端启用 WarSails 时专用加载器读取的是 NavalDLC 的轻量 `Main_map`；用 Harmony postfix 让 `DedicatedServer.MapExtents` 采用 WOTR 边界 `borderMin [0,0]`、`borderMax [1000,1120]`、`borderMaxHeight 620`、`terrainSize [1120,1120]`。只改内存结果，不改地图文件。 |
+| `WotrDedicatedMapPatch` | 服务端启用 WarSails 时专用加载器读取的是 NavalDLC 的轻量 `Main_map`；用 Harmony postfix 让 `DedicatedServer.MapExtents` 采用 DADG 边界 `borderMin [0,0]`、`borderMax [1000,1120]`、`borderMaxHeight 620`、`terrainSize [1120,1120]`。只改内存结果，不改地图文件。 |
 | `WotrWeatherGridGuard` | 服务端天气节点网格越界保护：对 `DefaultMapWeatherModel` 的节点位置计算做服务端 clamp，避免越界坐标造成 `IndexOutOfRangeException` 使移动 tick 中断。 |
 | `WotrNavigationRepair` | 服务端离散命令修复：Co-op 行为快照可能把内陆目标标成非陆地，原版将其当航海目标寻路失败。该类在 `MobilePartyBehaviorSnapshot.ApplyBehavior` 完成后修正玩家的陆地导航域标志；另修复 AI 移动目标点。不修改并行移动管线。 |
 | `WotrRiverRescue` | 服务端安全网：定期检查卡在河流/湖泊/无效网格面的陆地队伍，移到最近可用陆地并重置路径。 |
-| `WotrStuckUnsticker` | 修复 WOTR 城镇大门网格孤岛死锁：对已在目标附近但 `_aiPathNotFound` 的陆地队伍（玩家与 AI 村民/巡逻队）移动到最近有效陆地网格中心并清空路径缓存。 |
+| `WotrStuckUnsticker` | 修复 DADG 城镇大门网格孤岛死锁：对已在目标附近但 `_aiPathNotFound` 的陆地队伍（玩家与 AI 村民/巡逻队）移动到最近有效陆地网格中心并清空路径缓存。 |
 | `WotrSettlementAccessRepair` | 服务端城镇进入校验守卫：校验前把服务端玩家位置对齐到客户端最新权威位置，避免大城镇入口因服务端位置滞后被拒绝并回弹。 |
 | `WotrForcedPositionGuard` | 拦截 Co-op 的过期强制位置包，避免陆地行走中的玩家被拉回旧网格面中心；大于 150 单位的主动传送（城镇/港口切换）仍放行。 |
-| `WotrVillageBoundRepair` | 修复 Co-op 生成存档反序列化后丢失的 `Village.Bound` 链接，并从 WOTR 的 `settlements.xml` 初始化城镇/城堡所属派系；不覆盖已被玩家征服的 WOTR 派系归属。服务端另可从 XML 加载缺失的派系/家族数据。只读游戏 XML。 |
+| `WotrVillageBoundRepair` | 修复 Co-op 生成存档反序列化后丢失的 `Village.Bound` 链接，并从 DADG 的 `settlements.xml` 初始化城镇/城堡所属派系；不覆盖已被玩家征服的 DADG 派系归属。服务端另可从 XML 加载缺失的派系/家族数据。只读游戏 XML。 |
 
 ### 隐私与日志
 
